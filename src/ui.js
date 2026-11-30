@@ -13,8 +13,11 @@ import {
   MAX_TURNS,
 } from "./rules.js";
 import { chooseMove } from "./ai.js";
-import { TAPE, TURN, RESULT, POWERS, RULES, SIDE, cellLabel } from "./copy.js";
+import { TAPE, TURN, RESULT, POWERS, RULES, SIDE, CODEX, SEED, cellLabel } from "./copy.js";
 import { POWER_CHANCE } from "./powers.js";
+import { enabled } from "./features.js";
+import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelForSeed } from "./seeded.js";
+import * as codex from "./codex.js";
 import { POWER_ORDER } from "./powers.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
 
@@ -32,9 +35,14 @@ function queuedRng(list) {
   };
 }
 const debugList = new URLSearchParams(location.search).get("debug");
-const rollRng = debugList
+const debugRng = debugList
   ? queuedRng(debugList.split(",").map((n) => Number(n)).filter((n) => Number.isFinite(n)))
-  : Math.random;
+  : null;
+
+const hasSeed = enabled("seed");
+const hasCodex = enabled("codex");
+let matchSeed = hasSeed ? seedFromSearch(location.search) ?? randomSeed() : null;
+let rollRng = debugRng ?? (hasSeed ? mulberry32(matchSeed) : Math.random);
 
 /* ---------- dom ---------- */
 const dom = {
@@ -69,6 +77,11 @@ const dom = {
   resultTitle: $("#resultTitle"),
   resultSub: $("#resultSub"),
   resultList: $("#resultList"),
+  resultCode: $("#resultCode"),
+  copyBtn: $("#copyBtn"),
+  todayBtn: $("#todayBtn"),
+  codexLine: $("#codexLine"),
+  codexReset: $("#codexReset"),
   rematchBtn: $("#rematchBtn"),
   closeResult: $("#closeResult"),
 };
@@ -109,6 +122,9 @@ function setBusy(value) {
   dom.machine.setAttribute("aria-busy", String(value));
 }
 let tapeRendered = 0;
+// Every turn carries the epoch it started in, so a restart mid-animation makes
+// the rest of that turn give up instead of writing into the new match.
+let epoch = 0;
 const cellsDom = [];
 
 /* ---------- board build ---------- */
@@ -385,27 +401,33 @@ async function runEffect(cells) {
 }
 
 /* ---------- one turn ---------- */
-async function runTurn(index) {
+async function runTurn(index, myEpoch) {
+  const stale = () => myEpoch !== undefined && myEpoch !== epoch;
   const placed = placeMark(game, index);
   if (!placed.ok) return;
   game = placed.state;
   paintBoard({ placed: index });
   await wait(120);
+  if (stale()) return;
   await scanColumn(index);
+  if (stale()) return;
 
   const rolled = rollFor(game, rollRng);
   game = rolled.state;
   printTapeOnly();
 
   await spinDrum(rolled.power);
+  if (stale()) return;
 
   if (rolled.power) {
     const applied = applyPower(game, rolled.power);
     game = applied.state;
     printTapeOnly();
     await runEffect(applied.cells);
+    if (stale()) return;
   }
 
+  if (stale()) return;
   finishTurn();
 }
 
@@ -427,15 +449,18 @@ async function playFromTap(index) {
   if (busy || game.over) return;
   if (game.board[index] !== EMPTY) return;
   if (mode === "machine" && game.turn !== X) return;
+  const myEpoch = epoch;
   setBusy(true);
   paintBoard();
-  await runTurn(index);
-  while (mode === "machine" && !game.over && game.turn === O) {
+  await runTurn(index, myEpoch);
+  while (myEpoch === epoch && mode === "machine" && !game.over && game.turn === O) {
     await wait(reduced ? 40 : 380);
+    if (myEpoch !== epoch) break;
     const move = chooseMove(game, level, Math.random);
     if (move === null) break;
-    await runTurn(move);
+    await runTurn(move, myEpoch);
   }
+  if (myEpoch !== epoch) return;
   setBusy(false);
   paintBoard();
 }
@@ -481,16 +506,65 @@ function showResult() {
     dom.resultList.append(li);
   }
 
+  if (hasSeed) {
+    dom.resultCode.hidden = false;
+    dom.resultCode.innerHTML = `<b>${SEED.label(labelForSeed(matchSeed))}</b> — ${SEED.hint}`;
+    dom.copyBtn.hidden = false;
+    dom.todayBtn.hidden = false;
+    dom.copyBtn.textContent = SEED.copy;
+  }
+  if (hasCodex) {
+    codex.record(store, game.powers);
+    paintCodex();
+  }
   tallyResult();
   dom.overlay.hidden = false;
   dom.rematchBtn.focus();
+}
+
+// The notebook of powers met, written into the rules sheet.
+function paintCodex() {
+  if (!hasCodex) return;
+  const counts = codex.load(store);
+  const { met, total } = codex.summary(counts);
+  dom.codexLine.hidden = false;
+  dom.codexReset.hidden = false;
+  dom.codexLine.innerHTML = `<b>${CODEX.title}</b> · ${CODEX.met(met, total)}<i>${CODEX.note}</i>`;
+  dom.rulesPowers.querySelectorAll("[data-power]").forEach((row) => {
+    const slot = row.querySelector(".sheet__seen");
+    if (!slot) return;
+    const count = counts[row.dataset.power] || 0;
+    slot.textContent = count > 0 ? CODEX.seen(count) : CODEX.unseen;
+    slot.classList.toggle("is-seen", count > 0);
+  });
 }
 
 function hideResult() {
   dom.overlay.hidden = true;
 }
 
+function applySeedToUrl(seed) {
+  if (!hasSeed || debugRng) return;
+  const url = new URL(location.href);
+  url.searchParams.set("seed", String(seed));
+  history.replaceState(null, "", url);
+}
+
+function beginMatch(seed) {
+  if (hasSeed) {
+    matchSeed = seed ?? randomSeed();
+    rollRng = debugRng ?? mulberry32(matchSeed);
+    applySeedToUrl(matchSeed);
+  }
+  resetMatch();
+}
+
 function newGame() {
+  beginMatch(hasSeed ? randomSeed() : null);
+}
+
+function resetMatch() {
+  epoch += 1;
   game = createGame();
   setBusy(false);
   hideResult();
@@ -514,10 +588,17 @@ function fillRules() {
   for (const key of POWER_ORDER) {
     const power = POWERS[key];
     const li = document.createElement("li");
-    li.innerHTML = `${ICONS[key] || ""}<span class="sheet__pname">${power.name}</span><span class="sheet__prule">${power.rule}</span>`;
+    li.dataset.power = key;
+    li.innerHTML = `${ICONS[key] || ""}<span class="sheet__pname">${power.name}</span><span class="sheet__prule">${power.rule}</span><span class="sheet__seen"></span>`;
     dom.rulesPowers.append(li);
   }
   dom.rulesNotes.innerHTML = "";
+  if (hasSeed) {
+    const seedLine = document.createElement("li");
+    seedLine.textContent = RULES.seed;
+    dom.rulesNotes.append(seedLine);
+  }
+  paintCodex();
   [RULES.odds(POWER_CHANCE), RULES.paper(MAX_TURNS), RULES.keys].forEach((line) => {
     const li = document.createElement("li");
     li.textContent = line;
@@ -590,6 +671,30 @@ dom.rulesDialog.addEventListener("click", (event) => {
 dom.rematchBtn.addEventListener("click", newGame);
 dom.closeResult.addEventListener("click", hideResult);
 
+dom.copyBtn.addEventListener("click", async () => {
+  if (!hasSeed) return;
+  try {
+    await navigator.clipboard.writeText(linkForSeed(matchSeed, location.href));
+    dom.copyBtn.textContent = SEED.copied;
+  } catch {
+    dom.copyBtn.textContent = SEED.failed;
+  }
+  setTimeout(() => {
+    dom.copyBtn.textContent = SEED.copy;
+  }, 1800);
+});
+
+dom.todayBtn.addEventListener("click", () => {
+  if (busy || !hasSeed) return;
+  beginMatch(todaySeed());
+});
+
+dom.codexReset.addEventListener("click", () => {
+  if (!hasCodex) return;
+  codex.reset(store);
+  paintCodex();
+});
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !dom.overlay.hidden) {
     event.preventDefault();
@@ -597,12 +702,13 @@ document.addEventListener("keydown", (event) => {
   }
   if (event.key.toLowerCase() === "r" && event.altKey) {
     event.preventDefault();
-    newGame();
+    if (!busy) newGame();
   }
 });
 
 /* ---------- boot ---------- */
 setBusy(false);
+applySeedToUrl(matchSeed);
 paintTally();
 paintSwitches();
 resetTape();

@@ -21,6 +21,8 @@ Mở địa chỉ máy in ra (mặc định `http://127.0.0.1:4173`, hoặc `POR
 - Máy có ba độ khó. Nút `NGƯỜI` đổi sang hai người chơi trên cùng một máy.
 - Bàn phím: `Tab` để chọn ô, `Enter` để đặt quân. `Alt+R` mở ván mới.
 - Bảng thành tích nằm trong máy này (localStorage). Nút `XOÁ THÀNH TÍCH` ở bảng luật.
+- Mỗi ván có một **mã**: thanh địa chỉ mang `?seed=123456`. Cùng một mã thì hai máy ra đúng cùng một dãy quyền năng. Nút `CHÉP LIÊN KẾT` trong bảng kết quả đưa link đó; `VÁN HÔM NAY` mở đúng ván của ngày hôm nay.
+- **Sổ quyền năng** trong bảng luật đếm những quyền năng bạn đã thấy in ra, và nằm trong máy này.
 
 ## Kiểm tra
 
@@ -41,6 +43,9 @@ src/powers.js  sáu quyền năng, bảng gieo, chọn mục tiêu (thuần)
 src/rules.js   máy trạng thái của ván (thuần)
 src/ai.js      ba độ khó
 src/copy.js    mọi chuỗi tiếng Việt
+src/features.js  công tắc của các tính năng ngoài khoảnh khắc chính
+src/seeded.js  mã ván, rng có hạt giống, link chia sẻ
+src/codex.js   sổ quyền năng đã gặp
 src/icons.js   SVG của quân cờ và quyền năng
 src/ui.js      nối luật với màn hình, không chứa luật
 serve.mjs      server 20 dòng, không dependency

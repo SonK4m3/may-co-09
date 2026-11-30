@@ -100,12 +100,31 @@ export const LEVEL = {
   label: "MÁY",
 };
 
+export const CODEX = {
+  title: "SỔ QUYỀN NĂNG",
+  met: (met, total) => `đã gặp ${met}/${total} quyền năng`,
+  seen: (n) => `×${n}`,
+  unseen: "chưa gặp",
+  reset: "XOÁ SỔ",
+  note: "Sổ chỉ đếm những quyền năng bạn đã thấy in ra, và nằm trong máy này.",
+};
+
+export const SEED = {
+  label: (code) => `MÃ VÁN ${code}`,
+  copy: "CHÉP LIÊN KẾT",
+  copied: "ĐÃ CHÉP",
+  failed: "KHÔNG CHÉP ĐƯỢC",
+  today: "VÁN HÔM NAY",
+  hint: "Cùng một mã thì hai máy ra cùng một dãy quyền năng.",
+};
+
 export const RULES = {
   intro:
     "Bấm một ô. Quân của bạn đặt xuống trước, sau đó máy gieo một quyền năng ẩn và in ra cuộn giấy trước khi bàn cờ đổi.",
   odds: (chance) =>
     `Mỗi lượt có ${Math.round(chance * 100)}% cơ hội gieo được quyền năng. Máy cũng gieo như bạn.`,
   paper: (turns) => `Ván tự dừng ở ${turns} lượt, gọi là hết giấy.`,
+  seed: "Mỗi ván có một mã. Gửi liên kết cho người khác là họ chơi lại đúng ván đó.",
   keys: "Bàn phím: Tab để chọn ô, Enter để đặt quân.",
 };
 

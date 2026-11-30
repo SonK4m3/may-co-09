@@ -1500,3 +1500,118 @@ button:focus-visible {
 .stage__bar .btn--mini {
   margin-left: 0;
 }
+/* ---------- match code and the power notebook ---------- */
+
+.receipt__code {
+  margin: -4px 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--paper-mute);
+}
+
+.receipt__code b {
+  color: var(--paper-ink);
+  letter-spacing: 0.08em;
+}
+
+.receipt__row {
+  display: flex;
+  gap: 8px;
+}
+
+.receipt__row .btn {
+  flex: 1;
+  font-size: 12px;
+  padding: 0 8px;
+}
+
+.sheet__codex {
+  margin: 0 0 8px;
+  padding: 7px 9px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--paper-mute);
+}
+
+.sheet__codex b {
+  color: var(--paper-ink);
+  letter-spacing: 0.1em;
+}
+
+.sheet__codex i {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.sheet__powers li {
+  position: relative;
+}
+
+.sheet__seen {
+  position: absolute;
+  right: 0;
+  top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--paper-mute);
+  opacity: 0.7;
+}
+
+.sheet__seen.is-seen {
+  color: var(--accent-deep);
+  opacity: 1;
+  border: 1px solid var(--accent-deep);
+  border-radius: 2px;
+  padding: 0 4px;
+  transform: rotate(-3deg);
+}
+
+.sheet__seen:not(.is-seen) {
+  max-width: 62px;
+}
+/* ---------- the rules sheet on a small phone ---------- */
+
+@media (max-height: 760px) {
+  .sheet {
+    max-height: 94vh;
+    padding: 14px 14px 12px;
+  }
+  .sheet__title {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+  .sheet__codex {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .sheet__codex i {
+    display: none;
+  }
+  .sheet__intro {
+    margin-bottom: 8px;
+  }
+  .sheet__powers li {
+    padding: 6px 0;
+  }
+  .sheet__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .sheet__actions .btn--stamp {
+    grid-column: 1 / -1;
+  }
+  .sheet__actions .btn {
+    min-height: 40px;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}

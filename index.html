@@ -83,6 +83,7 @@
 
     <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
       <h2 class="sheet__title" id="rulesTitle">LUẬT MÁY</h2>
+      <p class="sheet__codex" id="codexLine" hidden></p>
       <p class="sheet__intro" id="rulesIntro"></p>
       <ul class="sheet__powers" id="rulesPowers"></ul>
       <ul class="sheet__notes" id="rulesNotes"></ul>
@@ -90,6 +91,7 @@
         <button type="button" class="btn btn--stamp" id="rulesClose">ĐÓNG</button>
         <button type="button" class="btn" id="sheetNew">VÁN MỚI</button>
         <button type="button" class="btn btn--ghost" id="tallyReset">XOÁ THÀNH TÍCH</button>
+        <button type="button" class="btn btn--ghost" id="codexReset" title="Xoá sổ quyền năng" hidden>XOÁ SỔ</button>
       </div>
     </dialog>
 
@@ -98,9 +100,14 @@
         <p class="receipt__kicker" id="resultKicker">KẾT QUẢ</p>
         <h2 class="receipt__title" id="resultTitle">BẠN THẮNG</h2>
         <p class="receipt__sub" id="resultSub"></p>
+        <p class="receipt__code" id="resultCode" hidden></p>
         <ul class="receipt__list" id="resultList"></ul>
         <div class="receipt__actions">
           <button type="button" class="btn btn--stamp" id="rematchBtn">VÁN MỚI</button>
+          <div class="receipt__row">
+            <button type="button" class="btn" id="copyBtn" hidden>CHÉP LIÊN KẾT</button>
+            <button type="button" class="btn" id="todayBtn" hidden>VÁN HÔM NAY</button>
+          </div>
           <button type="button" class="btn btn--ghost" id="closeResult">XEM LẠI BÀN</button>
         </div>
         <p class="receipt__hint">Enter để chơi lại</p>
