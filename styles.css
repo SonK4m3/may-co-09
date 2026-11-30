@@ -1640,3 +1640,18 @@ button:focus-visible {
     max-height: 52px;
   }
 }
+/* ---------- landscape: the printer sits centred, with the paper capped ---------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .printer {
+    align-self: center;
+  }
+  .printer .tape {
+    max-height: 132px;
+    min-height: 0;
+  }
+  .printer .tape.is-empty {
+    min-height: 58px;
+    max-height: 58px;
+  }
+}
