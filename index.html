@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#222428" />
+    <meta
+      name="description"
+      content="Tic tac toe một màn hình: mỗi lượt bấm ô có thể gieo ra một quyền năng ẩn và đổi bàn cờ."
+    />
+    <title>MÁY CỜ 09 — tic tac toe có quyền năng ẩn</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="room">
+      <main class="machine" id="machine">
+        <span class="screw screw--tl" aria-hidden="true"></span>
+        <span class="screw screw--tr" aria-hidden="true"></span>
+        <span class="screw screw--bl" aria-hidden="true"></span>
+        <span class="screw screw--br" aria-hidden="true"></span>
+
+        <header class="head">
+          <div class="head__brand">
+            <span class="led led--lime" id="powerLed" aria-hidden="true"></span>
+            <span class="brand">MÁY CỜ</span>
+            <span class="brand__num">09</span>
+          </div>
+          <div class="tally" id="tally" aria-label="Thành tích từ trước tới giờ">
+            <span class="tally__item"><b id="tallyWin">0</b><i>THẮNG</i></span>
+            <span class="tally__item"><b id="tallyLoss">0</b><i>THUA</i></span>
+            <span class="tally__item"><b id="tallyDraw">0</b><i>HÒA</i></span>
+          </div>
+        </header>
+
+        <section class="stage" aria-label="Bàn cờ">
+          <div class="bezel" id="bezel">
+            <div class="board" id="board" role="grid" aria-label="Bàn cờ ba nhân ba"></div>
+            <div class="scan" id="scan" aria-hidden="true"><i></i></div>
+          </div>
+          <div class="stage__bar">
+            <p class="status" id="status" aria-live="polite">LƯỢT BẠN</p>
+            <div class="lanes">
+              <span class="lane lane--x" id="laneX"><i aria-hidden="true"></i><b class="lane__mark">X</b></span>
+              <span class="lane lane--o" id="laneO"><i aria-hidden="true"></i><b class="lane__mark">O</b></span>
+            </div>
+            <button type="button" class="btn btn--mini" id="newBtn" title="Ván mới">MỚI</button>
+          </div>
+        </section>
+
+        <section class="printer" aria-label="Máy gieo quyền năng">
+          <div class="drum" id="drum">
+            <span class="drum__tag">GIEO</span>
+            <div class="drum__window">
+              <span class="drum__item" id="drumItem">—</span>
+            </div>
+          </div>
+          <div class="slot">
+            <div class="slot__lip" aria-hidden="true"></div>
+            <div class="tape" id="tape" aria-live="polite" aria-label="Cuộn giấy quyền năng">
+              <div class="tape__empty">
+                <span class="tape__empty-k">CHƯA IN GÌ</span>
+                <span class="tape__empty-l">Bấm một ô để máy gieo.</span>
+              </div>
+            </div>
+          </div>
+          <p class="printer__label">MÁY IN QUYỀN NĂNG</p>
+        </section>
+
+        <footer class="foot">
+          <div class="switch" id="modeSwitch" role="group" aria-label="Đối thủ">
+            <button type="button" class="switch__btn" data-mode="machine" aria-pressed="true">MÁY</button>
+            <button type="button" class="switch__btn" data-mode="two" aria-pressed="false">NGƯỜI</button>
+          </div>
+          <div class="switch" id="levelSwitch" role="group" aria-label="Độ khó của máy">
+            <button type="button" class="switch__btn" data-level="easy" aria-pressed="false">DỄ</button>
+            <button type="button" class="switch__btn" data-level="normal" aria-pressed="true">VỪA</button>
+            <button type="button" class="switch__btn" data-level="hard" aria-pressed="false">KHÓ</button>
+          </div>
+          <button type="button" class="btn btn--ghost" id="rulesBtn">LUẬT</button>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
+      <h2 class="sheet__title" id="rulesTitle">LUẬT MÁY</h2>
+      <p class="sheet__intro" id="rulesIntro"></p>
+      <ul class="sheet__powers" id="rulesPowers"></ul>
+      <ul class="sheet__notes" id="rulesNotes"></ul>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--stamp" id="rulesClose">ĐÓNG</button>
+        <button type="button" class="btn" id="sheetNew">VÁN MỚI</button>
+        <button type="button" class="btn btn--ghost" id="tallyReset">XOÁ THÀNH TÍCH</button>
+      </div>
+    </dialog>
+
+    <div class="overlay" id="resultOverlay" hidden>
+      <div class="receipt" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <p class="receipt__kicker" id="resultKicker">KẾT QUẢ</p>
+        <h2 class="receipt__title" id="resultTitle">BẠN THẮNG</h2>
+        <p class="receipt__sub" id="resultSub"></p>
+        <ul class="receipt__list" id="resultList"></ul>
+        <div class="receipt__actions">
+          <button type="button" class="btn btn--stamp" id="rematchBtn">VÁN MỚI</button>
+          <button type="button" class="btn btn--ghost" id="closeResult">XEM LẠI BÀN</button>
+        </div>
+        <p class="receipt__hint">Enter để chơi lại</p>
+      </div>
+    </div>
+
+    <script type="module" src="./src/ui.js"></script>
+  </body>
+</html>

@@ -1,0 +1,186 @@
+// The game state machine. Pure: every function takes a state and returns a new
+// state, so the same state and the same rand always give the same result. The
+// screen calls the steps one at a time to animate between them; a test or the
+// property checker calls playTurn, which runs the same steps in the same order.
+
+import { EMPTY, X, O, fullLine, winnerOf, emptyCells, boardScore } from "./score.js";
+import { POWER_CHANCE, pickPower, resolvePower } from "./powers.js";
+
+export { EMPTY, X, O, winnerOf, emptyCells, fullLine, boardScore };
+export const MAX_TURNS = 12;
+
+export function other(side) {
+  return side === X ? O : X;
+}
+
+export function createGame() {
+  return {
+    board: new Array(9).fill(EMPTY),
+    turn: X,
+    lastCell: null,
+    over: false,
+    winner: null, // null ongoing, 0 draw, X or O
+    line: null,
+    skip: null, // side that loses its next turn
+    silenced: null, // side whose next roll is cancelled
+    turns: 0, // completed turns, capped by MAX_TURNS
+    roll: null, // the power rolled on the current turn, if any
+    tape: [], // newest last: {kind, side, power, outcome, effect, target}
+    powers: [], // every power that fired this match: {side, power, outcome}
+    lastEvent: null,
+  };
+}
+
+export function legalMoves(state) {
+  if (state.over) return [];
+  return emptyCells(state.board);
+}
+
+export function canPlay(state, cell) {
+  return (
+    !state.over &&
+    Number.isInteger(cell) &&
+    cell >= 0 &&
+    cell <= 8 &&
+    state.board[cell] === EMPTY
+  );
+}
+
+function pushTape(state, entry) {
+  const line = { ...entry, side: entry.side ?? state.turn };
+  return { ...state, tape: [...state.tape, line].slice(-24) };
+}
+
+// Step 1. Put the mark down. Does not pass the turn yet, because the roll
+// happens between the mark and the hand over.
+export function placeMark(state, cell) {
+  if (!canPlay(state, cell)) {
+    return { state, ok: false, error: "illegal-cell" };
+  }
+  const board = state.board.slice();
+  board[cell] = state.turn;
+  return {
+    state: { ...state, board, lastCell: cell, roll: null },
+    ok: true,
+  };
+}
+
+// Step 2. Roll. A board that already holds a line does not roll: the win is
+// decided by the board, so no power may fire after it.
+export function rollFor(state, rand = Math.random) {
+  if (state.over) return { state, power: null, reason: "over" };
+  if (fullLine(state.board)) {
+    return {
+      state: pushTape({ ...state, roll: null }, { kind: "winNoRoll" }),
+      power: null,
+      reason: "won",
+    };
+  }
+  if (state.silenced === state.turn) {
+    const next = pushTape({ ...state, silenced: null }, { kind: "silenced" });
+    return { state: next, power: null, reason: "silenced" };
+  }
+  if (rand() >= POWER_CHANCE) {
+    const next = pushTape(state, { kind: "miss" });
+    return { state: next, power: null, reason: "miss" };
+  }
+  const power = pickPower(state, rand);
+  if (!power) {
+    const next = pushTape(state, { kind: "miss" });
+    return { state: next, power: null, reason: "miss" };
+  }
+  return { state: { ...state, roll: power }, power, reason: "hit" };
+}
+
+// Step 3. Resolve the rolled power on the board.
+export function applyPower(state, power) {
+  if (!power) return { state, outcome: "none" };
+  const result = resolvePower(state, power);
+  const next = {
+    ...state,
+    board: result.board,
+    skip: result.skip,
+    silenced: result.silenced,
+    roll: null,
+    powers: [...state.powers, { side: state.turn, power, outcome: result.outcome }],
+  };
+  return {
+    state: pushTape(next, {
+      kind: "power",
+      power,
+      outcome: result.outcome,
+      cell: state.lastCell,
+      target: result.target ?? null,
+      from: result.from ?? null,
+      to: result.to ?? null,
+    }),
+    outcome: result.outcome,
+    cells: result.cells,
+  };
+}
+
+// Step 4. Decide the match and hand the turn over.
+export function endTurn(state) {
+  const turns = state.turns + 1;
+  const hit = fullLine(state.board);
+  if (hit) {
+    return pushTape(
+      {
+        ...state,
+        turns,
+        over: true,
+        winner: hit.winner,
+        line: hit.line,
+        skip: null,
+        silenced: null,
+        lastEvent: { type: "win", winner: hit.winner, line: hit.line },
+      },
+      { kind: "win", winner: hit.winner }
+    );
+  }
+  if (emptyCells(state.board).length === 0) {
+    return pushTape(
+      { ...state, turns, over: true, winner: 0, lastEvent: { type: "draw", reason: "full" } },
+      { kind: "full" }
+    );
+  }
+  if (turns >= MAX_TURNS) {
+    return pushTape(
+      { ...state, turns, over: true, winner: 0, lastEvent: { type: "draw", reason: "paper" } },
+      { kind: "paper" }
+    );
+  }
+  const next = other(state.turn);
+  if (state.skip === next) {
+    return pushTape(
+      {
+        ...state,
+        turns,
+        skip: null,
+        turn: state.turn,
+        lastEvent: { type: "skip", side: next },
+      },
+      { kind: "skip", side: next }
+    );
+  }
+  return { ...state, turns, turn: next, lastEvent: { type: "turn", side: next } };
+}
+
+// One whole turn in the order the screen plays it: place, roll, resolve, hand
+// over. Tests and the property checker use this; the screen calls the four
+// steps itself so it can animate between them.
+export function playTurn(state, cell, rand = Math.random) {
+  const placed = placeMark(state, cell);
+  if (!placed.ok) return { state, ok: false, error: placed.error };
+  let next = placed.state;
+  const rolled = rollFor(next, rand);
+  next = rolled.state;
+  let outcome = "none";
+  if (rolled.power) {
+    const applied = applyPower(next, rolled.power);
+    next = applied.state;
+    outcome = applied.outcome;
+  }
+  next = endTurn(next);
+  return { state: next, ok: true, power: rolled.power, outcome, reason: rolled.reason };
+}

@@ -1,0 +1,5 @@
+node_modules/
+.100x/
+serve.out.txt
+serve.err.txt
+*.log
