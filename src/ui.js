@@ -103,6 +103,11 @@ let game = createGame();
 let mode = settings.mode;
 let level = settings.level;
 let busy = false;
+
+function setBusy(value) {
+  busy = value;
+  dom.machine.setAttribute("aria-busy", String(value));
+}
 let tapeRendered = 0;
 const cellsDom = [];
 
@@ -422,7 +427,7 @@ async function playFromTap(index) {
   if (busy || game.over) return;
   if (game.board[index] !== EMPTY) return;
   if (mode === "machine" && game.turn !== X) return;
-  busy = true;
+  setBusy(true);
   paintBoard();
   await runTurn(index);
   while (mode === "machine" && !game.over && game.turn === O) {
@@ -431,7 +436,7 @@ async function playFromTap(index) {
     if (move === null) break;
     await runTurn(move);
   }
-  busy = false;
+  setBusy(false);
   paintBoard();
 }
 
@@ -487,7 +492,7 @@ function hideResult() {
 
 function newGame() {
   game = createGame();
-  busy = false;
+  setBusy(false);
   hideResult();
   clearWinLine();
   resetTape();
@@ -597,6 +602,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 /* ---------- boot ---------- */
+setBusy(false);
 paintTally();
 paintSwitches();
 resetTape();

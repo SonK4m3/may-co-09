@@ -7,7 +7,7 @@
 import { EMPTY, X, O, emptyCells, boardScore, scoreWith } from "./score.js";
 
 // Chance that one pick rolls a power at all. Tuned by ask 10, one place only.
-export const POWER_CHANCE = 0.45;
+export const POWER_CHANCE = 0.6;
 
 // Relative weights inside a hit. Bomb is the most common because it is the
 // easiest to read from the board alone.

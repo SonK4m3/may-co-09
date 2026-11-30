@@ -1,0 +1,54 @@
+# MÁY CỜ 09
+
+Tic tac toe trên một cái máy: mỗi lần bấm một ô, máy có thể gieo ra một **quyền năng ẩn**, in nó ra cuộn giấy, rồi mới đổi bàn cờ.
+
+![MÁY CỜ 09 đang in một quyền năng BOM](docs/shot.png)
+
+## Chạy
+
+```sh
+node serve.mjs
+```
+
+Mở địa chỉ máy in ra (mặc định `http://127.0.0.1:4173`, hoặc `PORT=4310 node serve.mjs`). Không cần cài gì: HTML, CSS và ES module thuần, Node 24 là đủ.
+
+## Chơi
+
+- Bấm một ô. Quân của bạn đặt xuống trước; sau đó máy gieo: quét bàn, quay guồng, in giấy, rồi bàn cờ trả lời.
+- Mỗi lượt có 60% cơ hội gieo được quyền năng. Máy cũng gieo như bạn, cùng một bảng quyền năng.
+- Sáu quyền năng: **BOM** (xoá một quân đối thủ), **CHIẾM** (biến quân đối thủ thành của mình), **NHÂN ĐÔI** (đặt thêm một quân), **ĐÓNG BĂNG** (đối thủ mất lượt), **HOÁN VỊ** (đổi chỗ hai quân), **CÂM LẶNG** (đối thủ không gieo được lượt sau).
+- Ván tự dừng ở 12 lượt nếu chưa có ai thắng: gọi là **hết giấy**.
+- Máy có ba độ khó. Nút `NGƯỜI` đổi sang hai người chơi trên cùng một máy.
+- Bàn phím: `Tab` để chọn ô, `Enter` để đặt quân. `Alt+R` mở ván mới.
+- Bảng thành tích nằm trong máy này (localStorage). Nút `XOÁ THÀNH TÍCH` ở bảng luật.
+
+## Kiểm tra
+
+```sh
+npm test                 # 25 test: luật chơi, sáu quyền năng, độ khó, mật độ quyền năng
+node tests/wiring.mjs    # trình duyệt thật: bấm ô, đọc cuộn giấy, Enter, ván mới, console sạch
+```
+
+`tests/wiring.mjs` cần Playwright, thứ dự án này không cài. Nó tìm ở `PLAYWRIGHT_MODULE`, hoặc trong `~/.100x/node_modules/playwright` (chỗ 100x cài sẵn). Không có thì script báo rõ và dừng.
+
+## Cấu trúc
+
+```
+index.html     mặt máy
+styles.css     toàn bộ look: hardware synth, giấy in, LED
+src/score.js   hình học bàn cờ và điểm
+src/powers.js  sáu quyền năng, bảng gieo, chọn mục tiêu (thuần)
+src/rules.js   máy trạng thái của ván (thuần)
+src/ai.js      ba độ khó
+src/copy.js    mọi chuỗi tiếng Việt
+src/icons.js   SVG của quân cờ và quyền năng
+src/ui.js      nối luật với màn hình, không chứa luật
+serve.mjs      server 20 dòng, không dependency
+tests/         node:test + wiring
+```
+
+Luật chơi nằm trong `src/rules.js` và `src/powers.js` dưới dạng hàm thuần: cùng một trạng thái và cùng một `rand` luôn cho cùng một kết quả. Màn hình chỉ gọi từng bước để có thời gian chạy hiệu ứng. Vì vậy test, trình kiểm tra property và trình duyệt đều chạy đúng một bộ luật.
+
+## Không có gì
+
+Không âm thanh (máy này không phát tiếng). Không tài khoản, không online, không lưu ván đang chơi: đóng tab là mất ván, chỉ còn thành tích. Không có bảng 4x4 hay lớn hơn, không mở khoá quyền năng.

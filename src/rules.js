@@ -77,16 +77,16 @@ export function rollFor(state, rand = Math.random) {
     };
   }
   if (state.silenced === state.turn) {
-    const next = pushTape({ ...state, silenced: null }, { kind: "silenced" });
+    const next = pushTape({ ...state, silenced: null }, { kind: "silenced", cell: state.lastCell });
     return { state: next, power: null, reason: "silenced" };
   }
   if (rand() >= POWER_CHANCE) {
-    const next = pushTape(state, { kind: "miss" });
+    const next = pushTape(state, { kind: "miss", cell: state.lastCell });
     return { state: next, power: null, reason: "miss" };
   }
   const power = pickPower(state, rand);
   if (!power) {
-    const next = pushTape(state, { kind: "miss" });
+    const next = pushTape(state, { kind: "miss", cell: state.lastCell });
     return { state: next, power: null, reason: "miss" };
   }
   return { state: { ...state, roll: power }, power, reason: "hit" };
