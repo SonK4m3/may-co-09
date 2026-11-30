@@ -236,6 +236,7 @@ function emptyTapeEl() {
 function resetTape() {
   dom.tape.innerHTML = "";
   dom.tape.append(emptyTapeEl());
+  dom.tape.classList.add("is-empty");
   tapeRendered = 0;
 }
 
@@ -305,6 +306,7 @@ function flushTape() {
   if (!game.tape.length) return;
   const empty = dom.tape.querySelector(".tape__empty");
   if (empty) empty.remove();
+  dom.tape.classList.remove("is-empty");
   for (let i = tapeRendered; i < game.tape.length; i += 1) {
     const el = stripElement(game.tape[i]);
     if (el) dom.tape.insertBefore(el, dom.tape.firstChild);
@@ -714,6 +716,5 @@ paintSwitches();
 resetTape();
 paintBoard();
 
-// Something to look at on the first run: a short tape line so the machine does
-// not open as an empty box.
-dom.drumItem.textContent = "—";
+// The drum waits with a word, so the machine reads as powered on.
+dom.drumItem.textContent = "SẴN SÀNG";
