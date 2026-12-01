@@ -120,3 +120,11 @@ ts	id	event	commit	hash	note	result
 2026-12-01T07:27:14Z	classic-mode	run	24ba120	bda479c55f0712c2	exit 0, 0.8 s	holds
 2026-12-01T07:27:16Z	classic-mode	sync	24ba120	bda479c55f0712c2	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
 2026-12-01T07:29:07Z	waived-tools-og-card-mjs	waive	24ba120		a one-off render script that drives a browser and writes assets/og.png: it holds no rules, so there is nothing to state as a property	waived
+2026-12-01T07:57:58Z	room-authority	add	8f2abc9	cdfe254c80a8d42b	A room only accepts a move from the seat whose turn it is, only for an empty cell, and it applies it through the offline rules, so both seats can render the same state.	unchecked
+2026-12-01T07:57:58Z	wire-messages	add	8f2abc9	68bb60f11da823ae	Every frame is either well formed and answered, or refused with an error; a bad frame never closes the connection.	unchecked
+2026-12-01T07:57:59Z	settings-shape	add	8f2abc9	e2fbd9d3b5c2a5d2	Saved settings, the tally and the daily streak keep their V1 and V2 keys and shapes, and nonsense falls back to the defaults.	unchecked
+2026-12-01T07:57:59Z	waived-server-static-mjs	waive	8f2abc9		a file sender: it maps a URL to a file and a content type, with no game rule to state	waived
+2026-12-01T08:07:42Z	board-legal	run	8f2abc9	d3871f69f7f47dff	exit 0, 130.3 s	holds
+2026-12-01T08:09:54Z	board-legal	sync	8f2abc9	d3871f69f7f47dff	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:09:55Z	win-from-board	run	8f2abc9	3b560aff796a8014	exit 0, 239.7 s	holds
+2026-12-01T08:13:55Z	win-from-board	sync	8f2abc9	3b560aff796a8014	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds

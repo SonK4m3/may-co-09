@@ -1,0 +1,12 @@
+# One free Node web service: the static app and the room socket on one port.
+# Render sets PORT and expects the process to bind 0.0.0.0, which server.mjs does
+# when PORT is present. Deploy: push this file, then "New Blueprint" in Render.
+services:
+  - type: web
+    name: mayco09
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    autoDeploy: true

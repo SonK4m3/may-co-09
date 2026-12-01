@@ -33,6 +33,12 @@ import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelFo
 import * as codex from "./codex.js";
 import { POWER_ORDER } from "./powers.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
+import { browserStore, readJson, writeJson, KEYS } from "./store.js";
+import { loadSettings, saveSettings as persistSettings, applyTheme, socketUrl } from "./settings.js";
+import * as dailyStore from "./daily.js";
+import { createAudio } from "./audio.js";
+import { createClient } from "./net/client.js";
+import { MSG, inviteLink, validCode } from "./net/protocol.js";
 
 const $ = (sel) => document.querySelector(sel);
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -94,6 +100,20 @@ const dom = {
   resultDaily: $("#resultDaily"),
   copyResultBtn: $("#copyResultBtn"),
   settingsBlock: $("#settingsBlock"),
+  onlineBtn: $("#onlineBtn"),
+  onlineDialog: $("#onlineDialog"),
+  onlineStatus: $("#onlineStatus"),
+  onlineCode: $("#onlineCode"),
+  onlineInvite: $("#onlineInvite"),
+  onlineNote: $("#onlineNote"),
+  onlineJoin: $("#onlineJoin"),
+  onlineJoinBtn: $("#onlineJoinBtn"),
+  onlineCreate: $("#onlineCreate"),
+  onlineStart: $("#onlineStart"),
+  onlineRematch: $("#onlineRematch"),
+  onlineCopy: $("#onlineCopy"),
+  onlineServer: $("#onlineServer"),
+  onlineClose: $("#onlineClose"),
   copyBtn: $("#copyBtn"),
   todayBtn: $("#todayBtn"),
   codexLine: $("#codexLine"),
@@ -103,92 +123,28 @@ const dom = {
 };
 
 /* ---------- persisted bits ---------- */
+const raw = browserStore();
 const store = {
-  read(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  write(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* a private window cannot save, and the game still plays */
-    }
-  },
+  read: (key, fallback) => readJson(raw, key, fallback),
+  write: (key, value) => writeJson(raw, key, value),
 };
 
-let settings = {
-  mode: "machine",
-  level: "normal",
-  theme: "night",
-  sound: false,
-  classic: false,
-  ...store.read("mayco09.settings", {}),
-};
-if (!["machine", "two"].includes(settings.mode)) settings.mode = "machine";
-if (!["easy", "normal", "hard"].includes(settings.level)) settings.level = "normal";
-if (!["night", "day"].includes(settings.theme)) settings.theme = "night";
-settings.sound = settings.sound === true;
-settings.classic = settings.classic === true;
+let settings = loadSettings(store);
 
 // The theme is applied before the first paint, so nothing flashes.
-document.documentElement.dataset.theme = settings.theme;
+applyTheme(document, settings);
 
 let tally = store.read("mayco09.tally", { win: 0, loss: 0, draw: 0 });
 
 /* ---------- sound: two short cues, off until the switch is on ---------- */
 
-let audio = null;
+const sound = createAudio(() => settings.sound);
+const cue = (kind) => sound.cue(kind);
 
-function ensureAudio() {
-  if (!settings.sound) return null;
-  if (!audio) {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    audio = new Ctx();
-  }
-  if (audio.state === "suspended") audio.resume();
-  return audio;
-}
 
-function cue(kind) {
-  const ctx = ensureAudio();
-  if (!ctx) return null;
-  const at = ctx.currentTime;
-  const tone = (freq, length, gain = 0.05, type = "square") => {
-    const osc = ctx.createOscillator();
-    const vol = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    vol.gain.setValueAtTime(gain, at);
-    vol.gain.exponentialRampToValueAtTime(0.0001, at + length);
-    osc.connect(vol).connect(ctx.destination);
-    osc.start(at);
-    osc.stop(at + length + 0.02);
-  };
-  if (kind === "key") tone(660, 0.07, 0.05);
-  if (kind === "print") {
-    tone(1180, 0.05, 0.035);
-    setTimeout(() => tone(880, 0.06, 0.03), 70);
-  }
-  return undefined;
-}
-
-/* ---------- the daily challenge and its streak ---------- */
-
-const DAILY_KEY = "mayco09.daily";
 
 function readDaily() {
-  const raw = store.read(DAILY_KEY, { lastDay: 0, streak: 0, days: {} });
-  return {
-    lastDay: Number(raw.lastDay) || 0,
-    streak: Number(raw.streak) || 0,
-    days: raw.days && typeof raw.days === "object" ? raw.days : {},
-  };
+  return dailyStore.readDaily(store.read(KEYS.daily, {}));
 }
 
 function isDailyMatch() {
@@ -196,21 +152,158 @@ function isDailyMatch() {
 }
 
 function streakToday() {
-  const daily = readDaily();
-  if (daily.lastDay === todaySeed()) return daily.streak;
-  return daily.lastDay === todaySeed() - 1 ? daily.streak + 1 : 1;
+  return dailyStore.streakIfPlayed(readDaily(), todaySeed());
 }
 
 // A day counts when a daily match is played to its end, and counts once.
 function recordDaily() {
+  if (mode === "online") return;
   if (!hasSeed || !isDailyMatch() || !game.over) return;
-  const daily = readDaily();
   const day = todaySeed();
-  if (daily.days[day]) return;
-  daily.days[day] = game.winner === X ? "win" : game.winner === O ? "loss" : "draw";
-  daily.streak = daily.lastDay === day - 1 ? daily.streak + 1 : 1;
-  daily.lastDay = day;
-  store.write(DAILY_KEY, daily);
+  const outcome = dailyStore.dayOutcome(game.winner, X, O);
+  const { daily, changed } = dailyStore.recordDaily(store.read(KEYS.daily, {}), day, outcome);
+  if (changed) store.write(KEYS.daily, daily);
+}
+
+/* ---------- the room ---------- */
+
+let online = null;
+let onlineRoom = null;
+let onlineSeat = null;
+let onlineSnap = null;
+let onlineAutoTried = false;
+
+function roomState(snap) {
+  const g = snap.game;
+  return {
+    classic: Boolean(g.classic),
+    board: g.board.slice(),
+    turn: g.turn,
+    lastCell: null,
+    over: Boolean(g.over),
+    winner: g.winner ?? null,
+    line: g.line ? g.line.slice() : null,
+    skip: g.skip ?? null,
+    silenced: g.silenced ?? null,
+    turns: g.turns ?? 0,
+    roll: null,
+    hint: null,
+    tape: g.tape.map((line) => ({ ...line })),
+    powers: g.powers.map((line) => ({ ...line })),
+    lastEvent: g.lastEvent ?? null,
+  };
+}
+
+function roomStatusText(snap) {
+  if (!snap) return "CHƯA NỐI";
+  if (!snap.started) {
+    if (!snap.seats.x || !snap.seats.o) return `PHÒNG ${snap.code} · CHỜ BẠN`;
+    return `PHÒNG ${snap.code} · SẴN SÀNG`;
+  }
+  if (snap.game.over) {
+    if (snap.game.winner === 0) return `PHÒNG ${snap.code} · HÒA`;
+    return `PHÒNG ${snap.code} · ${snap.game.winner === X ? "X" : "O"} THẮNG`;
+  }
+  const mine = `${snap.game.turn === X ? "X" : "O"}`;
+  return `PHÒNG ${snap.code} · ĐẾN LƯỢT ${mine}`;
+}
+
+function paintOnline() {
+  if (!dom.onlineDialog) return;
+  const snap = onlineSnap;
+  dom.onlineStatus.textContent = roomStatusText(snap);
+  const code = onlineRoom || (snap && snap.code) || "";
+  dom.onlineCode.textContent = code ? `MÃ ${code}` : "";
+  if (code) {
+    const link = inviteLink(location, code, settings.server);
+    dom.onlineInvite.hidden = false;
+    dom.onlineInvite.textContent = link;
+    if (dom.onlineNote) dom.onlineNote.hidden = !/127\.0\.0\.1|localhost/.test(link);
+  } else {
+    dom.onlineInvite.hidden = true;
+    if (dom.onlineNote) dom.onlineNote.hidden = true;
+  }
+  const full = Boolean(snap && snap.seats && snap.seats.x && snap.seats.o);
+  dom.onlineStart.disabled = !full || Boolean(snap && snap.started && !snap.game.over);
+  dom.onlineRematch.disabled = !snap || !snap.game.over;
+}
+
+function applyRoom(snap) {
+  if (!snap || !snap.game) return;
+  onlineSnap = snap;
+  onlineRoom = snap.code;
+  onlineSeat = snap.seat || onlineSeat;
+  epoch += 1;
+  busy = false;
+  setBusy(false);
+  mode = "online";
+  game = roomState(snap);
+  volumeHush();
+  paintBoard();
+  flushTape();
+  paintStatus();
+  paintOnline();
+  if (game.over) {
+    paintResult();
+    showResult();
+  }
+}
+
+function volumeHush() {
+  // Online boards are painted from a snapshot; nothing local should be mid-turn.
+  dom.drum.classList.remove("is-hit", "is-miss");
+  drumSet(null);
+}
+
+function onOnlineStatus({ status, error }) {
+  if (!dom.onlineStatus) return;
+  if (status === "connecting") dom.onlineStatus.textContent = "ĐANG NỐI…";
+  if (status === "open") paintOnline();
+  if (status === "closed") dom.onlineStatus.textContent = error === "socket-error" ? "MẤT KẾT NỐI" : "ĐÃ ĐÓNG";
+  if (status === "failed") dom.onlineStatus.textContent = "KHÔNG CÓ MÁY CHỦ — CHƠI OFFLINE";
+}
+
+function onOnlineEvent(event) {
+  if (event.type === "created" || event.type === "joined") {
+    onlineRoom = event.code;
+    onlineSeat = event.seat;
+    paintOnline();
+    return;
+  }
+  if (event.type === "snapshot") {
+    applyRoom(event.snapshot);
+    return;
+  }
+  if (event.type === "refused") {
+    if (dom.onlineStatus) dom.onlineStatus.textContent = `TỪ CHỐI · ${event.error}`;
+    return;
+  }
+  if (event.type === "error") {
+    if (dom.onlineStatus) dom.onlineStatus.textContent = `LỖI · ${event.error}`;
+  }
+}
+
+function ensureOnline() {
+  if (online) return online;
+  online = createClient({
+    url: socketUrl(settings, location),
+    onEvent: onOnlineEvent,
+    onStatus: onOnlineStatus,
+  });
+  online.connect();
+  return online;
+}
+
+function openOnline() {
+  if (!dom.onlineDialog) return;
+  ensureOnline();
+  paintOnline();
+  if (!dom.onlineDialog.open) dom.onlineDialog.showModal();
+  const wanted = new URLSearchParams(location.search).get("room");
+  if (wanted && validCode(wanted.toUpperCase()) && !onlineAutoTried) {
+    onlineAutoTried = true;
+    online.join(wanted.toUpperCase());
+  }
 }
 
 /* ---------- state ---------- */
@@ -548,6 +641,10 @@ async function runEffect(cells, power, side) {
 
 /* ---------- one turn ---------- */
 async function runTurn(index, myEpoch) {
+  if (mode === "online") {
+    if (online) online.move(index);
+    return;
+  }
   const stale = () => myEpoch !== undefined && myEpoch !== epoch;
   const placed = placeMark(game, index);
   if (!placed.ok) return;
@@ -632,6 +729,10 @@ function verdictText() {
 
 function tallyResult() {
   if (mode !== "machine") return;
+  if (mode === "online") {
+    paintResult();
+    return;
+  }
   if (game.winner === 0) tally.draw += 1;
   else if (game.winner === X) tally.win += 1;
   else tally.loss += 1;
@@ -670,7 +771,7 @@ function showResult() {
   recordDaily();
   if (hasSeed) {
     const daily = readDaily();
-    const onDaily = isDailyMatch();
+    const onDaily = mode !== "online" && isDailyMatch();
     dom.resultDaily.hidden = !onDaily;
     if (onDaily) {
       dom.resultDaily.textContent = DAILY.line(
@@ -682,7 +783,7 @@ function showResult() {
     dom.copyResultBtn.textContent = DAILY.copy;
   }
   if (hasCodex) {
-    codex.record(store, game.powers);
+    if (mode !== "online") codex.record(store, game.powers);
     paintCodex();
   }
   tallyResult();
@@ -833,13 +934,7 @@ function paintSwitches() {
 }
 
 function saveSettings() {
-  store.write("mayco09.settings", {
-    mode,
-    level,
-    theme: settings.theme,
-    sound: settings.sound,
-    classic: settings.classic,
-  });
+  persistSettings(store, { ...settings, mode, level });
 }
 
 /* ---------- events ---------- */
@@ -884,6 +979,46 @@ dom.tape.addEventListener("click", (event) => {
   beginMatch(todaySeed());
 });
 
+if (dom.onlineBtn) {
+  dom.onlineBtn.addEventListener("click", openOnline);
+  dom.onlineClose.addEventListener("click", () => dom.onlineDialog.close());
+  dom.onlineCreate.addEventListener("click", () => {
+    const client = ensureOnline();
+    client.create();
+  });
+  dom.onlineJoinBtn.addEventListener("click", () => {
+    const code = (dom.onlineJoin.value || "").trim().toUpperCase();
+    if (!validCode(code)) {
+      dom.onlineStatus.textContent = "MÃ PHÒNG GỒM 4 KÝ TỰ";
+      return;
+    }
+    ensureOnline().join(code);
+  });
+  dom.onlineStart.addEventListener("click", () => ensureOnline().startMatch());
+  dom.onlineRematch.addEventListener("click", () => ensureOnline().rematch());
+  dom.onlineCopy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(dom.onlineInvite.textContent || "");
+      dom.onlineCopy.textContent = "ĐÃ CHÉP";
+      setTimeout(() => {
+        dom.onlineCopy.textContent = "CHÉP LỜI MỜI";
+      }, 1500);
+    } catch {
+      dom.onlineCopy.textContent = "KHÔNG CHÉP ĐƯỢC";
+    }
+  });
+  dom.onlineServer.addEventListener("change", () => {
+    const value = (dom.onlineServer.value || "").trim();
+    settings.server = value;
+    saveSettings();
+    if (online) {
+      online.close();
+      online = null;
+    }
+    ensureOnline();
+  });
+}
+
 dom.rulesBtn.addEventListener("click", () => {
   fillRules();
   dom.rulesDialog.showModal();
@@ -909,7 +1044,7 @@ dom.settingsBlock.addEventListener("click", (event) => {
   }
   if (group === "setTheme") {
     settings.theme = value === "day" ? "day" : "night";
-    document.documentElement.dataset.theme = settings.theme;
+    applyTheme(document, settings);
     saveSettings();
     fillSettings();
     return;
@@ -924,7 +1059,7 @@ dom.settingsBlock.addEventListener("click", (event) => {
 
 dom.copyResultBtn.addEventListener("click", async () => {
   const daily = readDaily();
-  const onDaily = isDailyMatch();
+  const onDaily = mode !== "online" && isDailyMatch();
   const head = onDaily
     ? `MÁY CỜ 09 · ${DAILY.line(labelForSeed(todaySeed()), daily.lastDay === todaySeed() ? daily.streak : streakToday())}`
     : `MÁY CỜ 09 · MÃ VÁN ${labelForSeed(matchSeed)}`;
@@ -983,6 +1118,12 @@ document.addEventListener("keydown", (event) => {
 });
 
 /* ---------- boot ---------- */
+
+// A shared link carries the room, so the panel opens itself once.
+if (new URLSearchParams(location.search).get("room")) {
+  setTimeout(openOnline, 300);
+}
+
 setBusy(false);
 applySeedToUrl(matchSeed);
 paintTally();

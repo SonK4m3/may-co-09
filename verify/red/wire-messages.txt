@@ -1,0 +1,46 @@
+# seeded defect for wire-messages
+# the decoder accepts an unknown type, so a bad frame is answered as if it were a command
+# file: src/net/protocol.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/net.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  a message round-trips and an unknown type is refused (7.8099ms)
+FAIL  failing tests:
+FAIL  a message round-trips and an unknown type is refused (7.8099ms)
+
+✖ a message round-trips and an unknown type is refused (7.8099ms)
+✔ the validators refuse what a browser could send by accident (1.2846ms)
+✔ one seed gives one sequence, so both seats would print the same strips (5.5014ms)
+✔ codes and invites are safe to type and to paste (2.2093ms)
+✔ the client joins, hears snapshots and refreshes on a refused move (2.5783ms)
+✔ the client retries after a drop while a room is wanted (1.413ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.6249
+
+✖ failing tests:
+
+test at tests\net.test.mjs:22:1
+✖ a message round-trips and an unknown type is refused (7.8099ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-wire-messages/tests/net.test.mjs:30:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

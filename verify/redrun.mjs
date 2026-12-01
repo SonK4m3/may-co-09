@@ -101,6 +101,33 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "room-authority",
+    note: "the room stops checking whose turn it is, so a guest can move twice",
+    file: "server/room.mjs",
+    find: '  if (room.game.turn !== (seat === "x" ? X : O)) return { ok: false, error: "out-of-turn" };',
+    replace: "  // out-of-turn check removed by the seeded defect",
+    args: ["--test", "tests/room.test.mjs"],
+    expect: "FAIL  a move out of turn is refused",
+  },
+  {
+    id: "settings-shape",
+    note: "settings stop validating, so a saved value with the wrong mode wins over the default",
+    file: "src/settings.js",
+    find: "    mode: pick(source.mode, MODES, DEFAULTS.mode),",
+    replace: "    mode: source.mode ?? DEFAULTS.mode,",
+    args: ["--test", "tests/refactor.test.mjs"],
+    expect: "FAIL  settings keep the old saved shape",
+  },
+  {
+    id: "wire-messages",
+    note: "the decoder accepts an unknown type, so a bad frame is answered as if it were a command",
+    file: "src/net/protocol.js",
+    find: '  if (!known) return { ok: false, error: "unknown type" };',
+    replace: "  // unknown types are accepted by the seeded defect",
+    args: ["--test", "tests/net.test.mjs"],
+    expect: "FAIL  a message round-trips and an unknown type is refused",
+  },
+  {
     id: "classic-mode",
     note: "the classic switch is ignored, so a match with it on rolls powers anyway",
     file: "src/rules.js",
@@ -131,12 +158,16 @@ for (const defect of defects) {
 
   const target = join(dir, defect.file);
   const before = readFileSync(target, "utf8");
-  if (!before.includes(defect.find)) {
+  // Windows checkouts may hold CRLF; the seeded text is written with LF.
+  const normalized = before.replace(/\r\n/g, "\n");
+  const find = defect.find.replace(/\r\n/g, "\n");
+  const replace = defect.replace.replace(/\r\n/g, "\n");
+  if (!normalized.includes(find)) {
     console.log(`MISS ${defect.id}: the seed text is not in ${defect.file}`);
     missed += 1;
     continue;
   }
-  writeFileSync(target, before.split(defect.find).join(defect.replace), "utf8");
+  writeFileSync(target, normalized.split(find).join(replace), "utf8");
 
   let output = "";
   let code = 0;

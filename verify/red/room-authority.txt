@@ -1,0 +1,51 @@
+# seeded defect for room-authority
+# the room stops checking whose turn it is, so a guest can move twice
+# file: server/room.mjs
+# command: C:\Users\Public\nodejs\node.exe --test tests/room.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  a move out of turn is refused and the board does not move (3.9329ms)
+FAIL  failing tests:
+FAIL  a move out of turn is refused and the board does not move (3.9329ms)
+
+✔ two seats join, and a third is refused (2.0023ms)
+✖ a move out of turn is refused and the board does not move (3.9329ms)
+✔ an occupied or out of range cell is refused (0.5783ms)
+✔ a full match ends inside the paper limit and both seats see the same board and tape (2.3889ms)
+✔ the same seed and the same moves print the same strips, every time (5.2139ms)
+✔ a classic room never rolls a power (1.1323ms)
+✔ a rematch clears the board and keeps the seats (0.8647ms)
+✔ a snapshot is plain JSON, so it can cross the wire (0.68ms)
+✔ a room code is four letters and a seed is a six digit number (0.9399ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.6635
+
+✖ failing tests:
+
+test at tests\room.test.mjs:36:1
+✖ a move out of turn is refused and the board does not move (3.9329ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-room-authority/tests/room.test.mjs:43:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

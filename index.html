@@ -91,6 +91,9 @@
             <button type="button" class="switch__btn" data-level="hard" aria-pressed="false">KHÓ</button>
           </div>
           <button type="button" class="btn btn--ghost" id="rulesBtn">LUẬT</button>
+          <button type="button" class="btn btn--icon" id="onlineBtn" aria-label="Chơi với bạn" title="Chơi với bạn">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.2 19.2c.6-3.2 2.9-4.8 5.8-4.8s5.2 1.6 5.8 4.8"/><circle cx="17.2" cy="9.2" r="2.6"/><path d="M15.4 14.6c2.4-.4 4.7 1 5.4 3.8"/></svg>
+          </button>
         </footer>
       </main>
     </div>
@@ -110,6 +113,28 @@
       </div>
     </dialog>
 
+    <dialog class="sheet" id="onlineDialog" aria-labelledby="onlineTitle">
+      <h2 class="sheet__title" id="onlineTitle">CHƠI VỚI BẠN</h2>
+      <p class="sheet__status" id="onlineStatus">CHƯA NỐI</p>
+      <p class="sheet__code" id="onlineCode"></p>
+      <p class="sheet__invite" id="onlineInvite" hidden></p>
+      <p class="online__note" id="onlineNote" hidden>Gửi link này cho bạn. Nếu bạn mở từ máy khác, đổi <code>127.0.0.1</code> thành địa chỉ máy đang chạy <code>server.mjs</code>.</p>
+      <div class="online__row">
+        <button type="button" class="btn" id="onlineCreate">TẠO PHÒNG</button>
+        <input class="input" id="onlineJoin" maxlength="4" placeholder="MÃ" aria-label="Mã phòng" autocapitalize="characters" />
+        <button type="button" class="btn" id="onlineJoinBtn">VÀO</button>
+      </div>
+      <div class="online__row">
+        <button type="button" class="btn btn--ghost" id="onlineStart">BẮT ĐẦU</button>
+        <button type="button" class="btn btn--ghost" id="onlineRematch">VÁN MỚI</button>
+        <button type="button" class="btn btn--ghost" id="onlineCopy">CHÉP LỜI MỜI</button>
+      </div>
+      <label class="online__server">MÁY CHỦ <input class="input" id="onlineServer" placeholder="wss://..." /></label>
+      <p class="setting__hint">Phòng sống trong bộ nhớ của máy chủ. Vercel chỉ chạy bản offline; muốn chơi qua mạng cần chạy <code>node server.mjs</code> trên một máy giữ được kết nối.</p>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--stamp" id="onlineClose">ĐÓNG</button>
+      </div>
+    </dialog>
     <div class="overlay" id="resultOverlay" hidden>
       <div class="receipt" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
         <p class="receipt__kicker" id="resultKicker">KẾT QUẢ</p>

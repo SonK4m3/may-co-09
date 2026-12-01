@@ -13,6 +13,34 @@ Tic tac toe trên một cái máy: mỗi lần bấm một ô, máy có thể gi
 - **Máy ban ngày**: cùng cái máy, theme sáng, đổi ngay trong `LUẬT` → ÁNH SÁNG; theme tối vẫn là mặc định.
 - **Âm thanh, mặc định tắt**: bật trong `LUẬT` → ÂM THANH; hai tiếng ngắn sinh bằng code, không có file âm thanh nào, không tự phát.
 
+
+## V3: chơi với bạn qua một mã phòng
+
+Cái máy vẫn chạy offline như trước, và có thêm một đường online:
+
+1. Chạy `node server.mjs` — nó phục vụ luôn cả app và cửa phòng trên cùng một cổng, in ra hai địa chỉ.
+2. Mở link, bấm nút **BẠN** ở chân máy, bấm **TẠO PHÒNG**: máy trả về mã 4 ký tự và một lời mời để chép.
+3. Bạn kia mở lời mời (hoặc dán mã), vào phòng là ván tự bắt đầu: hai bàn cờ, hai cuộn giấy, cùng một dãy quyền năng vì cùng một mã ván.
+4. Không cần tài khoản. Phòng sống trong bộ nhớ máy chủ; cả hai rời đi thì phòng biến mất.
+
+**Vì sao Vercel không tự chơi online được:** Vercel chỉ chạy file tĩnh, không giữ được kết nối lâu. Bản trên Vercel vẫn là bản offline đầy đủ (máy, hai người, thử thách ngày, cổ điển, hai theme). Muốn có link công khai cho bạn bè thì deploy `server.mjs` lên một máy giữ được socket — repo có `render.yaml` cho một web service Node miễn phí của Render, hoặc bất kỳ host nào chạy `node server.mjs` với biến `PORT`.
+
+**Nút "MÁY CHỦ" trong bảng phòng** nhận địa chỉ socket, ví dụ `wss://mayco09.onrender.com/ws`. Để trống thì app dùng chính cổng đang phục vụ trang.
+
+### Base đã tách thành module
+
+`src/ui.js` không còn giữ storage, âm thanh, chuỗi ngày hay cài đặt:
+
+- `src/store.js` — đọc/ghi localStorage, một chỗ duy nhất cho các key `mayco09.*`.
+- `src/settings.js` — mặc định, kiểm tra, áp theme, địa chỉ server.
+- `src/daily.js` — thử thách ngày và chuỗi, hàm thuần.
+- `src/audio.js` — hai tiếng ngắn, không tự phát.
+- `src/net/protocol.js` — khung tin và seed dùng chung cho hai bên.
+- `src/net/client.js` — kết nối, vào phòng, nhận snapshot.
+- `server/room.mjs`, `server/static.mjs`, `server.mjs` — trọng tài phòng và máy chủ.
+
+Tính năng sau đó thêm vào bằng một module mới, không phải sửa file nghìn dòng.
+
 ## Chạy
 
 - Bản chạy: https://tic-tac-toe-powers.vercel.app

@@ -1,45 +1,19 @@
 // A twenty line static server: no dependency, no build step, so the folder
 // runs anywhere Node 24 runs. `PORT=4310 node serve.mjs` picks a port.
+//
+// The file sending lives in server/static.mjs, so this server and the room
+// server in server.mjs answer static files the same way.
 import { createServer } from "node:http";
-import { readFile, stat } from "node:fs/promises";
-import { extname, join, normalize, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createStatic } from "./server/static.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
-const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-  ".ico": "image/x-icon",
-  ".txt": "text/plain; charset=utf-8",
-  ".md": "text/plain; charset=utf-8",
-};
-
-async function send(res, file) {
-  const body = await readFile(file);
-  res.writeHead(200, {
-    "content-type": TYPES[extname(file)] || "application/octet-stream",
-    "cache-control": "no-store",
-  });
-  res.end(body);
-}
+const serveStatic = createStatic(ROOT);
 
 const server = createServer(async (req, res) => {
-  const url = decodeURIComponent((req.url || "/").split("?")[0]);
-  const target = join(ROOT, normalize(url === "/" ? "/index.html" : url));
-  if (!target.startsWith(ROOT)) {
-    res.writeHead(403).end("forbidden");
-    return;
-  }
-  try {
-    const info = await stat(target);
-    if (info.isDirectory()) return send(res, join(target, "index.html"));
-    return send(res, target);
-  } catch {
+  const served = await serveStatic(req, res);
+  if (!served) {
     res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
     res.end("not found");
   }

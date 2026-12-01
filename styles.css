@@ -2209,3 +2209,112 @@ html[data-theme="day"] .tape__streak {
     padding: 0 4px;
   }
 }
+/* ---------- V3: the room sheet ---------- */
+
+.btn--icon {
+  padding: 0;
+  width: var(--tap);
+  height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+
+.sheet__status {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+
+.sheet__code {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.16em;
+  color: var(--paper-ink);
+}
+
+.sheet__invite {
+  margin: 0 0 10px;
+  padding: 7px 9px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  word-break: break-all;
+  color: var(--paper-ink);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.online__row {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.online__row .btn {
+  flex: 0 0 auto;
+  min-height: var(--tap);
+}
+
+.online__row .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.input {
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.online__server {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--paper-mute);
+}
+
+.online__server .input {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html[data-theme="day"] .sheet__invite {
+  background: rgba(255, 255, 255, 0.6);
+}
+/* ---------- V3 polish: a disabled control must look disabled ---------- */
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.online__note {
+  margin: -4px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--paper-mute);
+}
