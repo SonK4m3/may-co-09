@@ -168,3 +168,4 @@ ts	id	event	commit	hash	note	result
 2026-12-01T08:21:51Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 0, 2.4 s	holds
 2026-12-01T08:21:54Z	room-authority	sync	f7d0f48	cdfe254c80a8d42b	the two-seat test now takes any free cell the snapshot shows, because the room rolls powers from its seed; ran three times in a row and the server test passes every time	holds
 2026-12-01T08:21:54Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 0, 2.5 s	holds
+2026-12-01T09:34:38Z	qr-encoding	add	c7ea1fc	a128d25ee4396522	A QR built from a string is square, carries its finder and timing patterns, keeps its dark module and quiet zone, matches an independent reference matrix, and decodes back to the same string.	unchecked

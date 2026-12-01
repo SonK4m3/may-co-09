@@ -1,14 +1,16 @@
-// One room: two seats, one authoritative game, one deterministic power stream.
-// The room never invents a move the rules do not allow: it hands every turn to
-// `playTurn` from `src/rules.js`, the same function the offline game uses.
+// One room: two seats, one authoritative game, one deterministic power stream,
+// numbered events and rematch votes. The room never invents a move the rules do
+// not allow: every turn goes through `playTurn` from `src/rules.js`.
 //
-// No socket here, so a test plays two seats against this module in Node.
+// A seat belongs to a token, not to a connection, so a browser that drops can
+// come back to the same seat and the same match.
 
 import { createGame, playTurn } from "../src/rules.js";
 import { X, O } from "../src/score.js";
-import { randomCode, seedRand, validCell } from "../src/net/protocol.js";
+import { randomCode, randomSeed, seedRand, validCell } from "../src/net/protocol.js";
 
 export const MAX_IDLE_MS = 3 * 60 * 60 * 1000;
+export const MAX_EVENTS = 8;
 
 export function createRoom({ code, seed, classic = false, now = Date.now() }) {
   return {
@@ -16,17 +18,28 @@ export function createRoom({ code, seed, classic = false, now = Date.now() }) {
     seed,
     classic: Boolean(classic),
     seats: { x: null, o: null },
+    tokens: { x: "", o: "" },
     game: createGame({ classic }),
     rand: seedRand(seed),
     started: false,
     touched: now,
     moves: 0,
+    events: [],
+    seq: 0,
+    votes: { x: false, o: false },
   };
+}
+
+function event(room, type, seat = null) {
+  room.seq += 1;
+  room.events.push({ seq: room.seq, type, seat });
+  if (room.events.length > MAX_EVENTS) room.events = room.events.slice(-MAX_EVENTS);
+  return room.events[room.events.length - 1];
 }
 
 export function newRoom({ now = Date.now(), taken = [], rand } = {}) {
   const code = randomCode(rand, taken);
-  const seed = 100000 + Math.floor((rand ? rand() : Math.random()) * 900000);
+  const seed = randomSeed(rand);
   return createRoom({ code, seed, now });
 }
 
@@ -37,37 +50,51 @@ export function seatOf(room, connId) {
   return null;
 }
 
+export function seatOfToken(room, token) {
+  if (!token) return null;
+  if (room.tokens.x && room.tokens.x === token) return "x";
+  if (room.tokens.o && room.tokens.o === token) return "o";
+  return null;
+}
+
 export function full(room) {
   return Boolean(room.seats.x && room.seats.o);
 }
 
-export function join(room, connId) {
+// A token that matches a seat claims that seat again; an unseen token takes the
+// first free seat and remembers where it sat.
+export function join(room, connId, token = "", issue = () => "") {
   if (!room) return { ok: false, error: "no-room" };
   const existing = seatOf(room, connId);
-  if (existing) return { ok: true, seat: existing };
-  if (!room.seats.x) {
-    room.seats.x = connId;
-    return { ok: true, seat: "x" };
+  if (existing) return { ok: true, seat: existing, token: room.tokens[existing] };
+
+  const claimed = seatOfToken(room, token);
+  if (claimed) {
+    room.seats[claimed] = connId;
+    event(room, "returned", claimed);
+    return { ok: true, seat: claimed, token: room.tokens[claimed] };
   }
-  if (!room.seats.o) {
-    room.seats.o = connId;
-    return { ok: true, seat: "o" };
-  }
-  return { ok: false, error: "room-full" };
+  const free = room.seats.x ? (room.seats.o ? null : "o") : "x";
+  if (!free) return { ok: false, error: "room-full" };
+  const fresh = token || issue();
+  room.seats[free] = connId;
+  room.tokens[free] = fresh;
+  room.votes[free] = false;
+  event(room, "joined", free);
+  return { ok: true, seat: free, token: fresh };
 }
 
-export function leave(room, connId) {
+// A socket drop keeps the token, so the same link rejoins the same seat; an
+// explicit leave (THOÁT) forgets it, so the seat is really free.
+export function leave(room, connId, forget = false) {
   if (!room) return false;
-  let changed = false;
-  if (room.seats.x === connId) {
-    room.seats.x = null;
-    changed = true;
-  }
-  if (room.seats.o === connId) {
-    room.seats.o = null;
-    changed = true;
-  }
-  return changed;
+  const seat = seatOf(room, connId);
+  if (!seat) return false;
+  room.seats[seat] = null;
+  room.votes[seat] = false;
+  if (forget) room.tokens[seat] = "";
+  event(room, "left", seat);
+  return true;
 }
 
 export function start(room) {
@@ -78,12 +105,12 @@ export function start(room) {
   room.rand = seedRand(room.seed);
   room.started = true;
   room.moves = 0;
+  room.votes = { x: false, o: false };
   room.touched = Date.now();
+  event(room, "started");
   return { ok: true };
 }
 
-// The one place a move is applied online. The seat comes from the connection,
-// never from the message.
 export function applyMove(room, connId, cell) {
   if (!room) return { ok: false, error: "no-room" };
   const seat = seatOf(room, connId);
@@ -100,6 +127,30 @@ export function applyMove(room, connId, cell) {
   return { ok: true, power: result.power ?? null, outcome: result.outcome ?? "none", reason: result.reason ?? null };
 }
 
+// A vote to play again: the room restarts only when both seats voted, and only
+// after the match is over.
+export function vote(room, connId) {
+  if (!room) return { ok: false, error: "no-room" };
+  const seat = seatOf(room, connId);
+  if (!seat) return { ok: false, error: "not-a-player" };
+  if (!room.game.over) return { ok: false, error: "not-over" };
+  room.votes[seat] = true;
+  event(room, "voted", seat);
+  if (room.votes.x && room.votes.o) {
+    const seed = randomSeed();
+    room.seed = seed;
+    room.game = createGame({ classic: room.classic });
+    room.rand = seedRand(seed);
+    room.started = true;
+    room.moves = 0;
+    room.votes = { x: false, o: false };
+    room.touched = Date.now();
+    event(room, "restarted");
+    return { ok: true, restarted: true, seed };
+  }
+  return { ok: true, restarted: false };
+}
+
 export function rematch(room, seed = room.seed) {
   if (!room) return { ok: false, error: "no-room" };
   room.seed = seed;
@@ -107,8 +158,16 @@ export function rematch(room, seed = room.seed) {
   room.rand = seedRand(seed);
   room.started = true;
   room.moves = 0;
+  room.votes = { x: false, o: false };
   room.touched = Date.now();
   return { ok: true };
+}
+
+export function phaseOf(room) {
+  if (!room) return "none";
+  if (!full(room)) return room.started ? "dropped" : "waiting";
+  if (!room.started) return "waiting";
+  return room.game.over ? "over" : "playing";
 }
 
 export function status(room) {
@@ -118,11 +177,13 @@ export function status(room) {
     over: room.game.over,
     turn: room.game.turn,
     moves: room.moves,
+    phase: phaseOf(room),
+    votes: { ...room.votes },
   };
 }
 
 // What both seats render. The client never re-runs the rules in a room: it
-// paints this snapshot, tape included, so the two papers cannot drift.
+// paints this snapshot, tape and events included, so the two papers cannot drift.
 export function snapshot(room, seat = null) {
   return {
     code: room.code,
@@ -132,6 +193,7 @@ export function snapshot(room, seat = null) {
     started: room.started,
     seats: { x: Boolean(room.seats.x), o: Boolean(room.seats.o) },
     status: status(room),
+    events: room.events.map((line) => ({ ...line })),
     game: {
       board: room.game.board.slice(),
       turn: room.game.turn,

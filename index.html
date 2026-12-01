@@ -67,6 +67,7 @@
               <span class="drum__item" id="drumItem">—</span>
             </div>
           </div>
+          <div class="paper-events" id="paperEvents" hidden></div>
           <div class="slot">
             <div class="slot__lip" aria-hidden="true"></div>
             <div class="tape" id="tape" aria-label="Cuộn giấy quyền năng">
@@ -116,7 +117,12 @@
     <dialog class="sheet" id="onlineDialog" aria-labelledby="onlineTitle">
       <h2 class="sheet__title" id="onlineTitle">CHƠI VỚI BẠN</h2>
       <p class="sheet__status" id="onlineStatus">CHƯA NỐI</p>
-      <p class="sheet__code" id="onlineCode"></p>
+      <p class="sheet__seats" id="onlineSeats" hidden></p>
+      <div class="ticket" id="ticket" hidden>
+        <div class="ticket__code" id="onlineCode" aria-label="Mã phòng"><span></span><span></span><span></span><span></span></div>
+        <canvas class="ticket__qr" id="qrCanvas" aria-label="QR mời bạn" hidden></canvas>
+        <p class="ticket__label">Quét QR hoặc gửi lời mời</p>
+      </div>
       <p class="sheet__invite" id="onlineInvite" hidden></p>
       <p class="online__note" id="onlineNote" hidden>Gửi link này cho bạn. Nếu bạn mở từ máy khác, đổi <code>127.0.0.1</code> thành địa chỉ máy đang chạy <code>server.mjs</code>.</p>
       <div class="online__row">
@@ -150,6 +156,10 @@
             <button type="button" class="btn" id="todayBtn" hidden>VÁN HÔM NAY</button>
           </div>
           <button type="button" class="btn" id="copyResultBtn" hidden>CHÉP KẾT QUẢ</button>
+          <div class="receipt__row" id="onlineActions" hidden>
+            <button type="button" class="btn btn--stamp" id="onlineAgain">CHƠI TIẾP</button>
+            <button type="button" class="btn btn--ghost" id="onlineLeave">THOÁT</button>
+          </div>
           <button type="button" class="btn btn--ghost" id="closeResult">XEM LẠI BÀN</button>
         </div>
         <p class="receipt__hint">Enter để chơi lại</p>

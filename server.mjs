@@ -7,7 +7,7 @@
 
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createStatic } from "./server/static.mjs";
@@ -19,6 +19,7 @@ import {
   start,
   applyMove,
   rematch,
+  vote,
   snapshot,
   seatOf,
   idle,
@@ -182,9 +183,10 @@ function handle(conn, raw) {
   if (type === MSG.create) {
     const room = newRoom({ taken: [...rooms.keys()] });
     rooms.set(room.code, room);
-    const result = join(room, conn.id);
+    const result = join(room, conn.id, "", () => randomUUID());
     conn.room = room;
-    send(conn, MSG.created, { code: room.code, seat: result.seat, seed: room.seed, proto: PROTOCOL });
+    conn.seat = result.seat;
+    send(conn, MSG.created, { code: room.code, seat: result.seat, seed: room.seed, token: result.token, proto: PROTOCOL });
     broadcast(room);
     return;
   }
@@ -200,6 +202,26 @@ function handle(conn, raw) {
     // Two seats in one room is the start: nobody has to press a button twice.
     start(room);
     broadcast(room);
+    return;
+  }
+
+  if (type === MSG.vote) {
+    const room = conn.room;
+    if (!room) return send(conn, MSG.refused, { error: "no-room" });
+    const result = vote(room, conn.id);
+    if (!result.ok) return send(conn, MSG.refused, { error: result.error });
+    broadcast(room);
+    return;
+  }
+
+  if (type === MSG.leave) {
+    const room = conn.room;
+    if (!room) return send(conn, MSG.refused, { error: "no-room" });
+    leave(room, conn.id, true);
+    conn.seat = null;
+    send(conn, MSG.left, { code: room.code });
+    if (!room.seats.x && !room.seats.o) rooms.delete(room.code);
+    else broadcast(room);
     return;
   }
 

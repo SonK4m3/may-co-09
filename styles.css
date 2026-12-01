@@ -2318,3 +2318,90 @@ html[data-theme="day"] .sheet__invite {
   line-height: 1.45;
   color: var(--paper-mute);
 }
+/* ---------- V4: the room ticket, the seats, the arrival lines ---------- */
+
+.ticket {
+  margin: 2px 0 10px;
+  padding: 10px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 4px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.ticket__code {
+  display: flex;
+  gap: 8px;
+}
+
+.ticket__code span {
+  width: 46px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--paper-line);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--paper-ink);
+}
+
+.ticket__qr {
+  display: block;
+  image-rendering: pixelated;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: #fffbf0;
+}
+
+.ticket__label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-mute);
+}
+
+.sheet__seats {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--paper-ink);
+}
+
+/* the arrival lines sit on the machine just above the printer slot */
+.paper-events {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.paper-event {
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+}
+
+.receipt__row #onlineAgain,
+.receipt__row #onlineLeave {
+  flex: 1 1 0;
+}
+
+html[data-theme="day"] .ticket__qr {
+  border-color: #c9c0ae;
+}

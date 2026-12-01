@@ -101,6 +101,15 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "qr-encoding",
+    note: "the QR stops placing its format bits, so the square no longer carries its layout",
+    file: "src/net/qr.js",
+    find: "  if (i < 6) grid[i][8] = bit;",
+    replace: "  if (false) grid[i][8] = bit;",
+    args: ["--test", "tests/qr.test.mjs"],
+    expect: "FAIL  the grid is square",
+  },
+  {
     id: "room-authority",
     note: "the room stops checking whose turn it is, so a guest can move twice",
     file: "server/room.mjs",

@@ -112,8 +112,11 @@ test("the client joins, hears snapshots and refreshes on a refused move", () => 
   socket.open();
   assert.equal(statuses[1], "open");
   client.join("ABCD");
-  assert.deepEqual(socket.sent[socket.sent.length - 1], { t: MSG.join, v: PROTOCOL, code: "ABCD" });
-  socket.receive({ t: MSG.joined, v: PROTOCOL, code: "ABCD", seat: "x", seed: 123456 });
+  const joinSent = socket.sent[socket.sent.length - 1];
+  assert.equal(joinSent.t, MSG.join);
+  assert.equal(joinSent.code, "ABCD");
+  assert.equal(joinSent.token, "");
+  socket.receive({ t: MSG.joined, v: PROTOCOL, code: "ABCD", seat: "x", seed: 123456, token: "t-1" });
   assert.equal(client.state.seat, "x");
   socket.receive({
     t: MSG.snapshot,

@@ -39,6 +39,7 @@ import * as dailyStore from "./daily.js";
 import { createAudio } from "./audio.js";
 import { createClient } from "./net/client.js";
 import { MSG, inviteLink, validCode } from "./net/protocol.js";
+import { drawQr } from "./net/qr.js";
 
 const $ = (sel) => document.querySelector(sel);
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -104,6 +105,13 @@ const dom = {
   onlineDialog: $("#onlineDialog"),
   onlineStatus: $("#onlineStatus"),
   onlineCode: $("#onlineCode"),
+  onlineSeats: $("#onlineSeats"),
+  ticket: $("#ticket"),
+  qrCanvas: $("#qrCanvas"),
+  paperEvents: $("#paperEvents"),
+  onlineActions: $("#onlineActions"),
+  onlineAgain: $("#onlineAgain"),
+  onlineLeave: $("#onlineLeave"),
   onlineInvite: $("#onlineInvite"),
   onlineNote: $("#onlineNote"),
   onlineJoin: $("#onlineJoin"),
@@ -194,10 +202,59 @@ function roomState(snap) {
   };
 }
 
+const EVENT_TEXT = {
+  joined: "BẠN KIA ĐÃ VÀO",
+  returned: "BẠN KIA ĐÃ VÀO LẠI",
+  left: "BẠN KIA ĐÃ THOÁT",
+  started: "VÁN BẮT ĐẦU",
+  voted: "MỘT BÊN MUỐN CHƠI TIẾP",
+  restarted: "VÁN MỚI",
+};
+
+let lastEventSeq = 0;
+
+function paintEvents(events, mySeat = null) {
+  if (!dom.paperEvents) return;
+  const shown = (events || [])
+    .filter((line) => EVENT_TEXT[line.type])
+    // Your own arrivals are not news to you; the other seat's are.
+    .filter((line) => !mySeat || !line.seat || line.seat !== mySeat || line.type === "voted")
+    .slice(-3);
+  dom.paperEvents.hidden = shown.length === 0;
+  dom.paperEvents.innerHTML = shown
+    .map((line) => `<p class="paper-event">${EVENT_TEXT[line.type]}</p>`)
+    .join("");
+  const newest = shown.length ? shown[shown.length - 1].seq : 0;
+  if (newest > lastEventSeq) {
+    lastEventSeq = newest;
+    const last = shown[shown.length - 1];
+    if (last && (last.type === "joined" || last.type === "returned")) cue("print");
+  }
+}
+
+function paintTicket(code, link) {
+  if (!dom.ticket) return;
+  dom.ticket.hidden = !code;
+  if (!code) return;
+  const boxes = dom.onlineCode.querySelectorAll("span");
+  [...code].forEach((ch, i) => {
+    if (boxes[i]) boxes[i].textContent = ch;
+  });
+  if (dom.qrCanvas) {
+    dom.qrCanvas.hidden = false;
+    try {
+      drawQr(dom.qrCanvas, link, { px: 190 });
+    } catch {
+      dom.qrCanvas.hidden = true;
+    }
+  }
+}
+
 function roomStatusText(snap) {
   if (!snap) return "CHƯA NỐI";
+  if (snap.status && snap.status.phase === "dropped") return `PHÒNG ${snap.code} · BẠN KIA MẤT KẾT NỐI · CHỜ VÀO LẠI`;
   if (!snap.started) {
-    if (!snap.seats.x || !snap.seats.o) return `PHÒNG ${snap.code} · CHỜ BẠN`;
+    if (!snap.seats.x || !snap.seats.o) return `PHÒNG ${snap.code} · CHỜ BẠN KIA VÀO`;
     return `PHÒNG ${snap.code} · SẴN SÀNG`;
   }
   if (snap.game.over) {
@@ -213,9 +270,20 @@ function paintOnline() {
   const snap = onlineSnap;
   dom.onlineStatus.textContent = roomStatusText(snap);
   const code = onlineRoom || (snap && snap.code) || "";
-  dom.onlineCode.textContent = code ? `MÃ ${code}` : "";
+  const link = code ? inviteLink(location, code, settings.server) : "";
+  paintTicket(code, link);
+  if (dom.onlineSeats) {
+    if (snap && snap.seats) {
+      const mine = snap.seat || onlineSeat || "x";
+      const mySeat = mine === "x" ? "X" : "O";
+      const otherSeat = mine === "x" ? "O" : "X";
+      dom.onlineSeats.hidden = false;
+      dom.onlineSeats.textContent = `BẠN · ${mySeat}   BẠN KIA · ${otherSeat} ${snap.seats[mine === "x" ? "o" : "x"] ? "(ĐÃ VÀO)" : "(CHƯA VÀO)"}`;
+    } else {
+      dom.onlineSeats.hidden = true;
+    }
+  }
   if (code) {
-    const link = inviteLink(location, code, settings.server);
     dom.onlineInvite.hidden = false;
     dom.onlineInvite.textContent = link;
     if (dom.onlineNote) dom.onlineNote.hidden = !/127\.0\.0\.1|localhost/.test(link);
@@ -243,9 +311,22 @@ function applyRoom(snap) {
   flushTape();
   paintStatus();
   paintOnline();
+  paintEvents(snap.events, snap.seat || onlineSeat);
+  if (dom.onlineActions) {
+    dom.onlineActions.hidden = mode !== "online";
+    if (dom.onlineAgain && snap.status) {
+      const mine = snap.seat || onlineSeat;
+      const voted = snap.status.votes && mine ? snap.status.votes[mine === "x" ? "x" : "o"] : false;
+      dom.onlineAgain.textContent = voted ? "ĐANG CHỜ BẠN KIA" : "CHƠI TIẾP";
+      dom.onlineAgain.disabled = Boolean(voted) || !snap.game.over;
+    }
+    if (dom.onlineLeave) dom.onlineLeave.disabled = false;
+  }
   if (game.over) {
     paintResult();
     showResult();
+  } else if (!game.over) {
+    hideResult();
   }
 }
 
@@ -259,7 +340,7 @@ function onOnlineStatus({ status, error }) {
   if (!dom.onlineStatus) return;
   if (status === "connecting") dom.onlineStatus.textContent = "ĐANG NỐI…";
   if (status === "open") paintOnline();
-  if (status === "closed") dom.onlineStatus.textContent = error === "socket-error" ? "MẤT KẾT NỐI" : "ĐÃ ĐÓNG";
+  if (status === "closed") dom.onlineStatus.textContent = error === "socket-error" ? "MẤT KẾT NỐI · ĐANG VÀO LẠI…" : "ĐANG VÀO LẠI…";
   if (status === "failed") dom.onlineStatus.textContent = "KHÔNG CÓ MÁY CHỦ — CHƠI OFFLINE";
 }
 
@@ -1047,6 +1128,16 @@ if (dom.onlineBtn) {
     withServer((client) => client.join(code));
   });
   dom.onlineStart.addEventListener("click", () => withServer((client) => client.startMatch()));
+  if (dom.onlineAgain) dom.onlineAgain.addEventListener("click", () => withServer((client) => client.vote()));
+  if (dom.onlineLeave) {
+    dom.onlineLeave.addEventListener("click", () => {
+      if (online) online.leave();
+      hideResult();
+      mode = settings.mode === "online" ? "machine" : settings.mode;
+      paintStatus();
+      newGame();
+    });
+  }
   dom.onlineRematch.addEventListener("click", () => withServer((client) => client.rematch()));
   dom.onlineCopy.addEventListener("click", async () => {
     try {
