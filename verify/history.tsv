@@ -97,3 +97,26 @@ ts	id	event	commit	hash	note	result
 2026-12-01T07:07:25Z	pure-transitions	run	f88b078	ae778883f2e7a362	exit 0, 72.7 s	holds
 2026-12-01T07:08:38Z	match-ends	run	f88b078	f8edf7f14236fcd3	exit 0, 0.8 s	holds
 2026-12-01T07:08:40Z	tape-order	run	f88b078	f8edf7f14236fcd3	exit 0, 0.6 s	holds
+2026-12-01T07:19:45Z	board-legal	run	24ba120	d3871f69f7f47dff	exit 0, 75.4 s	holds
+2026-12-01T07:21:01Z	board-legal	sync	24ba120	d3871f69f7f47dff	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:21:02Z	win-from-board	run	24ba120	3b560aff796a8014	exit 0, 72.6 s	holds
+2026-12-01T07:22:15Z	win-from-board	sync	24ba120	3b560aff796a8014	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:22:16Z	turn-guards	run	24ba120	09dbbe008be5bf9c	exit 0, 71.3 s	holds
+2026-12-01T07:23:27Z	turn-guards	sync	24ba120	09dbbe008be5bf9c	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:23:28Z	turn-handover	run	24ba120	bda479c55f0712c2	exit 0, 70.7 s	holds
+2026-12-01T07:24:39Z	turn-handover	sync	24ba120	bda479c55f0712c2	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:24:40Z	pure-transitions	run	24ba120	d3871f69f7f47dff	exit 0, 69.6 s	holds
+2026-12-01T07:25:50Z	pure-transitions	sync	24ba120	d3871f69f7f47dff	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:25:50Z	match-ends	run	24ba120	bda479c55f0712c2	exit 0, 0.6 s	holds
+2026-12-01T07:25:51Z	match-ends	sync	24ba120	bda479c55f0712c2	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:25:52Z	mark-count	run	24ba120	09dbbe008be5bf9c	exit 0, 72.7 s	holds
+2026-12-01T07:27:05Z	mark-count	sync	24ba120	09dbbe008be5bf9c	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:27:06Z	tape-order	run	24ba120	bda479c55f0712c2	exit 0, 0.7 s	holds
+2026-12-01T07:27:07Z	tape-order	sync	24ba120	bda479c55f0712c2	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:27:07Z	machine-strength	run	24ba120	c1845a49484b99a4	exit 0, 1.9 s	holds
+2026-12-01T07:27:10Z	machine-strength	sync	24ba120	c1845a49484b99a4	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:27:10Z	replay-seed	run	24ba120	28725b6188dbbab7	exit 0, 1.9 s	holds
+2026-12-01T07:27:13Z	replay-seed	sync	24ba120	28725b6188dbbab7	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:27:14Z	classic-mode	run	24ba120	bda479c55f0712c2	exit 0, 0.8 s	holds
+2026-12-01T07:27:16Z	classic-mode	sync	24ba120	bda479c55f0712c2	V2 code settled after the ship test: eight powers with a shrink, classic mode, the day theme and the daily loop	holds
+2026-12-01T07:29:07Z	waived-tools-og-card-mjs	waive	24ba120		a one-off render script that drives a browser and writes assets/og.png: it holds no rules, so there is nothing to state as a property	waived
