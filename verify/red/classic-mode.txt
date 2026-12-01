@@ -5,15 +5,15 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a classic match never rolls a power, over 300 seeded matches (5.1178ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (2.0298ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (7.3331ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.8641ms)
 FAIL  failing tests:
-FAIL  a classic match never rolls a power, over 300 seeded matches (5.1178ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (2.0298ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (7.3331ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.8641ms)
 
-✖ a classic match never rolls a power, over 300 seeded matches (5.1178ms)
-✔ the classic switch is not vacuous: a powered match does roll (18.8311ms)
-✖ a roll asked of a classic state answers classic and changes nothing (2.0298ms)
+✖ a classic match never rolls a power, over 300 seeded matches (7.3331ms)
+✔ the classic switch is not vacuous: a powered match does roll (11.3579ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.8641ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 1
@@ -21,12 +21,12 @@ FAIL  a roll asked of a classic state answers classic and changes nothing (2.029
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 261.4533
+ℹ duration_ms 165.2036
 
 ✖ failing tests:
 
 test at verify\classic.test.mjs:18:1
-✖ a classic match never rolls a power, over 300 seeded matches (5.1178ms)
+✖ a classic match never rolls a power, over 300 seeded matches (7.3331ms)
   AssertionError [ERR_ASSERTION]: seed 1 rolled a power in classic mode
   
   9 !== 0
@@ -45,7 +45,7 @@ test at verify\classic.test.mjs:18:1
   }
 
 test at verify\classic.test.mjs:50:1
-✖ a roll asked of a classic state answers classic and changes nothing (2.0298ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.8641ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   'twin' !== null

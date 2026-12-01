@@ -169,3 +169,48 @@ ts	id	event	commit	hash	note	result
 2026-12-01T08:21:54Z	room-authority	sync	f7d0f48	cdfe254c80a8d42b	the two-seat test now takes any free cell the snapshot shows, because the room rolls powers from its seed; ran three times in a row and the server test passes every time	holds
 2026-12-01T08:21:54Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 0, 2.5 s	holds
 2026-12-01T09:34:38Z	qr-encoding	add	c7ea1fc	a128d25ee4396522	A QR built from a string is square, carries its finder and timing patterns, keeps its dark module and quiet zone, matches an independent reference matrix, and decodes back to the same string.	unchecked
+2026-12-01T09:41:20Z	board-legal	run	1458607	d3871f69f7f47dff	exit 0, 30.7 s	holds
+2026-12-01T09:41:51Z	board-legal	sync	1458607	d3871f69f7f47dff	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:41:51Z	win-from-board	run	1458607	3b560aff796a8014	exit 0, 54.7 s	holds
+2026-12-01T09:42:46Z	win-from-board	sync	1458607	3b560aff796a8014	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:42:47Z	turn-guards	run	1458607	09dbbe008be5bf9c	exit 0, 109.3 s	holds
+2026-12-01T09:44:38Z	turn-guards	sync	1458607	09dbbe008be5bf9c	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:44:39Z	turn-handover	run	1458607	bda479c55f0712c2	exit 0, 97.6 s	holds
+2026-12-01T09:46:17Z	turn-handover	sync	1458607	bda479c55f0712c2	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:46:18Z	pure-transitions	run	1458607	d3871f69f7f47dff	exit 0, 36.9 s	holds
+2026-12-01T09:46:55Z	pure-transitions	sync	1458607	d3871f69f7f47dff	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:46:55Z	match-ends	run	1458607	bda479c55f0712c2	exit 0, 0.4 s	holds
+2026-12-01T09:46:56Z	match-ends	sync	1458607	bda479c55f0712c2	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:46:56Z	mark-count	run	1458607	09dbbe008be5bf9c	exit 0, 31.5 s	holds
+2026-12-01T09:47:28Z	mark-count	sync	1458607	09dbbe008be5bf9c	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:28Z	tape-order	run	1458607	bda479c55f0712c2	exit 0, 0.2 s	holds
+2026-12-01T09:47:28Z	tape-order	sync	1458607	bda479c55f0712c2	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:29Z	machine-strength	run	1458607	c1845a49484b99a4	exit 0, 1 s	holds
+2026-12-01T09:47:30Z	machine-strength	sync	1458607	c1845a49484b99a4	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:30Z	replay-seed	run	1458607	28725b6188dbbab7	exit 0, 1.4 s	holds
+2026-12-01T09:47:32Z	replay-seed	sync	1458607	28725b6188dbbab7	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:32Z	classic-mode	run	1458607	bda479c55f0712c2	exit 0, 0.3 s	holds
+2026-12-01T09:47:33Z	classic-mode	sync	1458607	bda479c55f0712c2	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:33Z	room-authority	run	1458607	4ca97e8f737fe578	exit 0, 2.4 s	holds
+2026-12-01T09:47:35Z	room-authority	sync	1458607	4ca97e8f737fe578	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:36Z	settings-shape	run	1458607	6ce889020769ac30	exit 0, 0.2 s	holds
+2026-12-01T09:47:36Z	settings-shape	sync	1458607	6ce889020769ac30	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:36Z	wire-messages	run	1458607	a02ad314ddfd4d3c	exit 0, 0.3 s	holds
+2026-12-01T09:47:37Z	wire-messages	sync	1458607	a02ad314ddfd4d3c	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:37Z	qr-encoding	run	1458607	a128d25ee4396522	exit 0, 0.3 s	holds
+2026-12-01T09:47:38Z	qr-encoding	sync	1458607	a128d25ee4396522	V4: the room gained tokens, events and votes and a QR module was added; the rules module is untouched and every row was read again	holds
+2026-12-01T09:47:38Z	board-legal	run	1458607	d3871f69f7f47dff	exit 0, 29.7 s	holds
+2026-12-01T09:48:08Z	win-from-board	run	1458607	3b560aff796a8014	exit 0, 30.1 s	holds
+2026-12-01T09:48:38Z	turn-guards	run	1458607	09dbbe008be5bf9c	exit 0, 32.7 s	holds
+2026-12-01T09:49:11Z	turn-handover	run	1458607	bda479c55f0712c2	exit 0, 37.5 s	holds
+2026-12-01T09:49:49Z	pure-transitions	run	1458607	d3871f69f7f47dff	exit 0, 35.5 s	holds
+2026-12-01T09:50:25Z	match-ends	run	1458607	bda479c55f0712c2	exit 0, 0.5 s	holds
+2026-12-01T09:50:26Z	mark-count	run	1458607	09dbbe008be5bf9c	exit 0, 39 s	holds
+2026-12-01T09:51:05Z	tape-order	run	1458607	bda479c55f0712c2	exit 0, 0.4 s	holds
+2026-12-01T09:51:06Z	machine-strength	run	1458607	c1845a49484b99a4	exit 0, 1.7 s	holds
+2026-12-01T09:51:08Z	replay-seed	run	1458607	28725b6188dbbab7	exit 0, 1.8 s	holds
+2026-12-01T09:51:10Z	classic-mode	run	1458607	bda479c55f0712c2	exit 0, 0.5 s	holds
+2026-12-01T09:51:11Z	room-authority	run	1458607	4ca97e8f737fe578	exit 1, 2.1 s	broken
+2026-12-01T09:51:13Z	settings-shape	run	1458607	6ce889020769ac30	exit 0, 0.3 s	holds
+2026-12-01T09:51:14Z	wire-messages	run	1458607	a02ad314ddfd4d3c	exit 0, 0.4 s	holds
+2026-12-01T09:51:15Z	qr-encoding	run	1458607	a128d25ee4396522	exit 0, 0.6 s	holds

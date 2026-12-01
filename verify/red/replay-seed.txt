@@ -5,12 +5,12 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a match code replays the same rolls and a different code does not (1.8392ms)
+FAIL  a match code replays the same rolls and a different code does not (2.4965ms)
 FAIL  failing tests:
-FAIL  a match code replays the same rolls and a different code does not (1.8392ms)
+FAIL  a match code replays the same rolls and a different code does not (2.4965ms)
 
-✔ the hard machine does not lose to a player who picks at random (793.7957ms)
-✖ a match code replays the same rolls and a different code does not (1.8392ms)
+✔ the hard machine does not lose to a player who picks at random (1177.4109ms)
+✖ a match code replays the same rolls and a different code does not (2.4965ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 1
@@ -18,26 +18,26 @@ FAIL  a match code replays the same rolls and a different code does not (1.8392m
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 914.8063
+ℹ duration_ms 1359.2936
 
 ✖ failing tests:
 
 test at verify\extra.test.mjs:36:1
-✖ a match code replays the same rolls and a different code does not (1.8392ms)
+✖ a match code replays the same rolls and a different code does not (2.4965ms)
   AssertionError [ERR_ASSERTION]: the same code gives the same rolls
   + actual - expected
   
     [
-  +   0.3983084193896502,
-  +   0.7963096864987165,
-  +   0.6969664932694286,
-  +   0.4945624303072691,
-  +   0.6657219044864178
-  -   0.20621804473921657,
-  -   0.8705271976068616,
-  -   0.6033375032711774,
-  -   0.7258287335280329,
-  -   0.4877167751546949
+  +   0.33051106915809214,
+  +   0.29082199768163264,
+  +   0.3176428619772196,
+  +   0.9891505488194525,
+  +   0.8409729930572212
+  -   0.39490212639793754,
+  -   0.48725390969775617,
+  -   0.342335085850209,
+  -   0.5749472081661224,
+  -   0.28568984218873084
     ]
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-replay-seed/verify/extra.test.mjs:41:10)
@@ -49,8 +49,8 @@ test at verify\extra.test.mjs:36:1
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: [ 0.3983084193896502, 0.7963096864987165, 0.6969664932694286, 0.4945624303072691, 0.6657219044864178 ],
-    expected: [ 0.20621804473921657, 0.8705271976068616, 0.6033375032711774, 0.7258287335280329, 0.4877167751546949 ],
+    actual: [ 0.33051106915809214, 0.29082199768163264, 0.3176428619772196, 0.9891505488194525, 0.8409729930572212 ],
+    expected: [ 0.39490212639793754, 0.48725390969775617, 0.342335085850209, 0.5749472081661224, 0.28568984218873084 ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }

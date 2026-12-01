@@ -107,7 +107,7 @@ const defects = [
     find: "  if (i < 6) grid[i][8] = bit;",
     replace: "  if (false) grid[i][8] = bit;",
     args: ["--test", "tests/qr.test.mjs"],
-    expect: "FAIL  the grid is square",
+    expect: "FAIL  the format bits are the spec values",
   },
   {
     id: "room-authority",

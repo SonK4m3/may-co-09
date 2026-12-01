@@ -71,3 +71,21 @@ test("a longer invite grows the grid but stays inside 10 versions", () => {
   assert.equal(long.version <= 10, true);
   assert.equal(long.size > short.size, true);
 });
+// The 15 format bits, read back from where the spec puts them, must be the
+// values the spec gives for error correction M and each mask.
+const FORMAT_M = [21522, 20773, 24188, 23371, 17913, 16590, 20375, 19104];
+
+test("the format bits are the spec values for every mask", () => {
+  for (let mask = 0; mask < 8; mask += 1) {
+    const code = encode("format check", { mask });
+    let value = 0;
+    for (let bit = 0; bit < 15; bit += 1) {
+      let cell;
+      if (bit < 6) cell = code.modules[bit][8];
+      else if (bit < 8) cell = code.modules[bit + 1][8];
+      else cell = code.modules[code.size - 15 + bit][8];
+      value |= cell << bit;
+    }
+    assert.equal(value, FORMAT_M[mask], `mask ${mask}`);
+  }
+});

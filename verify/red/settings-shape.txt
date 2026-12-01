@@ -5,15 +5,15 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  settings keep the old saved shape and fall back on nonsense (2.011ms)
+FAIL  settings keep the old saved shape and fall back on nonsense (0.9808ms)
 FAIL  failing tests:
-FAIL  settings keep the old saved shape and fall back on nonsense (2.011ms)
+FAIL  settings keep the old saved shape and fall back on nonsense (0.9808ms)
 
-✔ the store reads and writes JSON, and a broken value falls back (3.0388ms)
-✖ settings keep the old saved shape and fall back on nonsense (2.011ms)
-✔ a server in the query is accepted once, and a same origin socket is derived (0.474ms)
-✔ the streak counts consecutive days, once per day (0.5805ms)
-✔ sound is silent until switched on, and a cue is one short tone (0.8174ms)
+✔ the store reads and writes JSON, and a broken value falls back (1.3453ms)
+✖ settings keep the old saved shape and fall back on nonsense (0.9808ms)
+✔ a server in the query is accepted once, and a same origin socket is derived (0.2324ms)
+✔ the streak counts consecutive days, once per day (0.272ms)
+✔ sound is silent until switched on, and a cue is one short tone (0.3543ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 4
@@ -21,12 +21,12 @@ FAIL  settings keep the old saved shape and fall back on nonsense (2.011ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 393.3374
+ℹ duration_ms 111.3769
 
 ✖ failing tests:
 
 test at tests\refactor.test.mjs:21:1
-✖ settings keep the old saved shape and fall back on nonsense (2.011ms)
+✖ settings keep the old saved shape and fall back on nonsense (0.9808ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   'robot' !== 'machine'
