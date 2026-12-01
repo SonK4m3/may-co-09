@@ -121,6 +121,8 @@ export function applyPower(state, power) {
 
 // Step 4. Decide the match and hand the turn over.
 export function endTurn(state) {
+  // A finished match does not end again and does not count another turn.
+  if (state.over) return state;
   const turns = state.turns + 1;
   const hit = fullLine(state.board);
   if (hit) {

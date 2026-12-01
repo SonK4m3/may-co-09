@@ -50,7 +50,6 @@ const dom = {
   board: $("#board"),
   bezel: $("#bezel"),
   scan: $("#scan"),
-  winline: $("#winline"),
   status: $("#status"),
   laneX: $("#laneX"),
   laneO: $("#laneO"),
@@ -125,6 +124,7 @@ let tapeRendered = 0;
 // Every turn carries the epoch it started in, so a restart mid-animation makes
 // the rest of that turn give up instead of writing into the new match.
 let epoch = 0;
+let receiptTimer = null;
 const cellsDom = [];
 
 /* ---------- board build ---------- */
@@ -450,7 +450,11 @@ function finishTurn() {
     if (game.line) drawWinLine(game.line);
     // The winning cells get a beat to glow before the receipt covers them.
     const delay = reduced ? 90 : 1250;
-    setTimeout(() => showResult(), delay);
+    if (receiptTimer) clearTimeout(receiptTimer);
+    receiptTimer = setTimeout(() => {
+      receiptTimer = null;
+      showResult();
+    }, delay);
   }
 }
 
@@ -499,6 +503,9 @@ function tallyResult() {
 }
 
 function showResult() {
+  // A restart can land between the win and this timer firing; the receipt must
+  // never describe a match that is no longer on the board.
+  if (!game.over) return;
   const powers = game.powers;
   dom.resultKicker.textContent = `KẾT QUẢ · ${game.turns} LƯỢT`;
   dom.resultTitle.textContent = verdictText();
@@ -575,6 +582,10 @@ function newGame() {
 
 function resetMatch() {
   epoch += 1;
+  if (receiptTimer) {
+    clearTimeout(receiptTimer);
+    receiptTimer = null;
+  }
   game = createGame();
   setBusy(false);
   hideResult();

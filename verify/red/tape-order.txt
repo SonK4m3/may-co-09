@@ -5,11 +5,11 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+FAIL  every tape line names the side that caused it and the paper matches the powers (1.9544ms)
 FAIL  failing tests:
-FAIL  every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+FAIL  every tape line names the side that caused it and the paper matches the powers (1.9544ms)
 
-✖ every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+✖ every tape line names the side that caused it and the paper matches the powers (1.9544ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -17,12 +17,12 @@ FAIL  every tape line names the side that caused it and the paper matches the po
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 98.3643
+ℹ duration_ms 77.7092
 
 ✖ failing tests:
 
 test at verify\tape.test.mjs:21:1
-✖ every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+✖ every tape line names the side that caused it and the paper matches the powers (1.9544ms)
   AssertionError [ERR_ASSERTION]: seed 1: a power line was credited to the other side
   
   2 !== 1

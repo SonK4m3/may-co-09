@@ -41,5 +41,3 @@ export function reset(store) {
   store.write(KEY, empty());
   return empty();
 }
-
-export { KEY as CODEX_KEY };

@@ -88,10 +88,11 @@ test("a win ends the match exactly once, with the line that made it", () => {
   assert.equal(game.winner, X);
   assert.deepEqual(game.line, [0, 1, 2]);
   assert.equal(winnerOf(game.board), X);
-  // A second end on a finished game may not invent a second ending.
+  // A second end on a finished game may not invent a second ending or count a turn.
   const again = endTurn(game);
   assert.equal(again.over, true);
   assert.equal(again.winner, X);
+  assert.equal(again.turns, game.turns);
 });
 
 test("a full board with no line is a draw", () => {

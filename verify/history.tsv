@@ -32,3 +32,29 @@ ts	id	event	commit	hash	note	result
 2026-12-01T03:29:04Z	waived-src-icons-js	waive	2ded9f4		SVG art: no state and no rule, judged by looking at the screenshots	waived
 2026-12-01T03:29:04Z	waived-src-codex-js	waive	2ded9f4		a counter in localStorage with no rule to break; the notebook is exercised by .100x/tools/depthprobe3.mjs in the browser	waived
 2026-12-01T03:29:04Z	waived-src-ui-js	waive	2ded9f4		rendering and glue for the rules: the rules themselves are covered by the ledger rows, and the wiring is covered by tests/wiring.mjs	waived
+2026-12-01T03:33:07Z	board-legal	run	62717d2	b404ecc4f33c96f7	exit 0, 18 s	holds
+2026-12-01T03:33:25Z	board-legal	sync	62717d2	b404ecc4f33c96f7	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:33:25Z	win-from-board	run	62717d2	badbd1cd1f9259a9	exit 0, 19.3 s	holds
+2026-12-01T03:33:45Z	win-from-board	sync	62717d2	badbd1cd1f9259a9	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:33:45Z	turn-guards	run	62717d2	28f5dd15f96d4e2a	exit 0, 22.3 s	holds
+2026-12-01T03:34:07Z	turn-guards	sync	62717d2	28f5dd15f96d4e2a	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:34:08Z	turn-handover	run	62717d2	00251442ffe7f773	exit 0, 23.2 s	holds
+2026-12-01T03:34:31Z	turn-handover	sync	62717d2	00251442ffe7f773	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:34:31Z	pure-transitions	run	62717d2	b404ecc4f33c96f7	exit 0, 24.1 s	holds
+2026-12-01T03:34:56Z	pure-transitions	sync	62717d2	b404ecc4f33c96f7	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:34:56Z	mark-count	run	62717d2	28f5dd15f96d4e2a	exit 0, 22.8 s	holds
+2026-12-01T03:35:19Z	mark-count	sync	62717d2	28f5dd15f96d4e2a	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:35:19Z	tape-order	run	62717d2	00251442ffe7f773	exit 0, 0.2 s	holds
+2026-12-01T03:35:20Z	tape-order	sync	62717d2	00251442ffe7f773	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:35:20Z	match-ends	run	62717d2	00251442ffe7f773	exit 0, 0.2 s	holds
+2026-12-01T03:35:20Z	match-ends	sync	62717d2	00251442ffe7f773	review round 1: endTurn now returns untouched when the match is already over; read the diff and the model still describes it	holds
+2026-12-01T03:35:25Z	board-legal	run	62717d2	b404ecc4f33c96f7	exit 0, 22 s	holds
+2026-12-01T03:35:47Z	win-from-board	run	62717d2	badbd1cd1f9259a9	exit 0, 21 s	holds
+2026-12-01T03:36:08Z	turn-guards	run	62717d2	28f5dd15f96d4e2a	exit 0, 21.8 s	holds
+2026-12-01T03:36:30Z	turn-handover	run	62717d2	00251442ffe7f773	exit 0, 22.7 s	holds
+2026-12-01T03:36:53Z	pure-transitions	run	62717d2	b404ecc4f33c96f7	exit 0, 23.9 s	holds
+2026-12-01T03:37:17Z	mark-count	run	62717d2	28f5dd15f96d4e2a	exit 0, 21.6 s	holds
+2026-12-01T03:37:39Z	tape-order	run	62717d2	00251442ffe7f773	exit 0, 0.3 s	holds
+2026-12-01T03:37:40Z	machine-strength	run	62717d2	c1845a49484b99a4	exit 0, 1.1 s	holds
+2026-12-01T03:37:41Z	replay-seed	run	62717d2	9a9dc7d5b183bfdb	exit 0, 1 s	holds
+2026-12-01T03:37:42Z	match-ends	run	62717d2	00251442ffe7f773	exit 0, 0.3 s	holds

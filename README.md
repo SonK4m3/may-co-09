@@ -31,6 +31,8 @@ npm test                 # 25 test: luật chơi, sáu quyền năng, độ khó
 node tests/wiring.mjs    # trình duyệt thật: bấm ô, đọc cuộn giấy, Enter, ván mới, console sạch
 ```
 
+Hai tham số trên thanh địa chỉ là hook phát triển: `?seed=123456` chơi lại đúng một ván, `?debug=0.99` ép mọi lượt gieo trượt (dùng trong test). Người chơi bình thường không cần cả hai.
+
 `tests/wiring.mjs` cần Playwright, thứ dự án này không cài. Nó tìm ở `PLAYWRIGHT_MODULE`, hoặc trong `~/.100x/node_modules/playwright` (chỗ 100x cài sẵn). Không có thì script báo rõ và dừng.
 
 ## Cấu trúc
