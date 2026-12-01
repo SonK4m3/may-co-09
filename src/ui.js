@@ -386,20 +386,28 @@ function clearWinLine() {
 }
 
 /* ---------- effects ---------- */
-async function runEffect(cells) {
+async function runEffect(cells, power, side) {
+  const ink = side === O ? "var(--accent)" : "var(--led)";
   if (!cells || !cells.length) return;
   const clearing = cells.filter((c) => c.action === "clear");
   if (clearing.length) {
     clearing.forEach((c) => cellsDom[c.index].classList.add("is-clearing"));
+    if (power === "bomb") dom.bezel.classList.add("is-shaking");
     await wait(300);
   }
   paintBoard();
   cells.forEach((c) => {
-    if (c.action === "convert") cellsDom[c.index].classList.add("is-converting");
-    if (c.action === "add" || c.action === "in") cellsDom[c.index].classList.add("is-popping");
+    const cell = cellsDom[c.index];
+    cell.style.setProperty("--burst-ink", ink);
+    cell.classList.add("is-burst");
+    if (c.action === "convert") cell.classList.add("is-converting");
+    if (c.action === "add" || c.action === "in") cell.classList.add("is-popping");
   });
   await wait(360);
-  cellsDom.forEach((cell) => cell.classList.remove("is-clearing", "is-converting", "is-popping"));
+  cellsDom.forEach((cell) =>
+    cell.classList.remove("is-clearing", "is-converting", "is-popping", "is-burst")
+  );
+  dom.bezel.classList.remove("is-shaking");
 }
 
 /* ---------- one turn ---------- */
@@ -425,7 +433,7 @@ async function runTurn(index, myEpoch) {
     const applied = applyPower(game, rolled.power);
     game = applied.state;
     printTapeOnly();
-    await runEffect(applied.cells);
+    await runEffect(applied.cells, rolled.power, game.turn);
     if (stale()) return;
   }
 
@@ -718,3 +726,9 @@ paintBoard();
 
 // The drum waits with a word, so the machine reads as powered on.
 dom.drumItem.textContent = "SẴN SÀNG";
+
+// Power-on: the LED blinks twice, then the machine is awake. Nothing else moves.
+if (!reduced) {
+  dom.powerLed.classList.add("is-booting");
+  setTimeout(() => dom.powerLed.classList.remove("is-booting"), 900);
+}
