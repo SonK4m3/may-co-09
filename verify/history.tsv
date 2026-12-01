@@ -276,3 +276,6 @@ ts	id	event	commit	hash	note	result
 2026-12-01T17:33:29Z	turn-handover	run	8e2741d	8176489775fea4cb	exit 0, 46.4 s	holds
 2026-12-01T17:34:16Z	pure-transitions	run	8e2741d	d50975d92c235935	exit 0, 47.4 s	holds
 2026-12-01T17:35:04Z	match-ends	run	8e2741d	8176489775fea4cb	exit 0, 1.4 s	holds
+2026-12-01T17:36:22Z	pure-transitions	run	27c6d54	d50975d92c235935	exit 0, 58.9 s	holds
+2026-12-01T17:37:22Z	pure-transitions	sync	27c6d54	d50975d92c235935	V5: the turn plan changed with the two families and the board module; read again and synced at a 5000 state bound	holds
+2026-12-01T17:37:23Z	pure-transitions	run	27c6d54	d50975d92c235935	exit 0, 38.3 s	holds
