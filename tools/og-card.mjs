@@ -21,7 +21,7 @@ const HEIGHT = 630;
 // The live app. `debug=0.1,0` pins the two rolls of the first exchange: the
 // player doubles their mark, the machine answers with BOM. Same picture every
 // run, on any machine with the fonts below.
-const LIVE = "https://tic-tac-toe-powers.vercel.app/?debug=0.1,0";
+const LIVE = "https://mayco09.onrender.com/?debug=0.1,0";
 
 const FONT_DISPLAY = '"Segoe UI", "Segoe UI Variable Display", Arial, sans-serif';
 const FONT_MONO = 'Consolas, "Cascadia Mono", "Courier New", monospace';
@@ -190,7 +190,7 @@ const html = (device) => `<!doctype html>
 
   <div class="footer">
     <div class="footer__rule"></div>
-    <div class="url"><span class="led"></span><span>tic-tac-toe-powers.vercel.app</span></div>
+    <div class="url"><span class="led"></span><span>mayco09.onrender.com</span></div>
   </div>
 
   <div class="device"><img src="${device}" alt="MÁY CỜ 09, bàn cờ và cuộn giấy in quyền năng BOM" /></div>

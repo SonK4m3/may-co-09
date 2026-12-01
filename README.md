@@ -23,7 +23,7 @@ Cái máy vẫn chạy offline như trước, và có thêm một đường onli
 3. Bạn kia mở lời mời (hoặc dán mã), vào phòng là ván tự bắt đầu: hai bàn cờ, hai cuộn giấy, cùng một dãy quyền năng vì cùng một mã ván.
 4. Không cần tài khoản. Phòng sống trong bộ nhớ máy chủ; cả hai rời đi thì phòng biến mất.
 
-**Vì sao Vercel không tự chơi online được:** Vercel chỉ chạy file tĩnh, không giữ được kết nối lâu. Bản trên Vercel vẫn là bản offline đầy đủ (máy, hai người, thử thách ngày, cổ điển, hai theme). Muốn có link công khai cho bạn bè thì deploy `server.mjs` lên một máy giữ được socket — repo có `render.yaml` cho một web service Node miễn phí của Render, hoặc bất kỳ host nào chạy `node server.mjs` với biến `PORT`.
+**Host duy nhất bây giờ là Render.** Trang tĩnh không giữ được socket, nên bản công khai chạy `server.mjs` trên Render (`render.yaml`), hoặc bất kỳ máy nào chạy `node server.mjs` với biến `PORT`. Bản offline vẫn mở được bằng `node serve.mjs` ở máy.
 
 **Nút "MÁY CHỦ" trong bảng phòng** nhận địa chỉ socket, ví dụ `wss://mayco09.onrender.com/ws`. Để trống thì app dùng chính cổng đang phục vụ trang.
 
@@ -46,8 +46,8 @@ Tính năng sau đó thêm vào bằng một module mới, không phải sửa f
 - Online cho bạn bè: làm theo [DEPLOY-RENDER.md](DEPLOY-RENDER.md) (Render free, ~3 phút).
 
 
-- Bản chạy: https://tic-tac-toe-powers.vercel.app
-- Mã nguồn: https://github.com/SonK4m3/may-co-09 - push lên nhánh `main` là Vercel tự build và deploy
+- Bản chạy: https://mayco09.onrender.com
+- Mã nguồn: https://github.com/SonK4m3/may-co-09 - push lên nhánh `main` là Render tự build và deploy
 
 ```sh
 node serve.mjs
