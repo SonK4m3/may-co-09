@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a placement plans one press on the chosen cell (0.911ms)
-FAIL  reduced motion keeps the state change and drops the time (0.1406ms)
+FAIL  a placement plans one press on the chosen cell (1.3909ms)
+FAIL  reduced motion keeps the state change and drops the time (0.2525ms)
 FAIL  failing tests:
-FAIL  a placement plans one press on the chosen cell (0.911ms)
-FAIL  reduced motion keeps the state change and drops the time (0.1406ms)
+FAIL  a placement plans one press on the chosen cell (1.3909ms)
+FAIL  reduced motion keeps the state change and drops the time (0.2525ms)
 
-✖ a placement plans one press on the chosen cell (0.911ms)
-✔ an invalid placement plans nothing (0.4839ms)
-✖ reduced motion keeps the state change and drops the time (0.1406ms)
-✔ a power acts on every cell it touched, staggered in order (0.0862ms)
-✔ a plan that touches no cell is empty (0.0751ms)
-✔ the effect class names are stable and sanitised (0.1401ms)
-✔ the plan duration covers the last beat (0.1042ms)
+✖ a placement plans one press on the chosen cell (1.3909ms)
+✔ an invalid placement plans nothing (0.7997ms)
+✖ reduced motion keeps the state change and drops the time (0.2525ms)
+✔ a power acts on every cell it touched, staggered in order (0.1442ms)
+✔ a plan that touches no cell is empty (0.1222ms)
+✔ the effect class names are stable and sanitised (0.206ms)
+✔ the plan duration covers the last beat (0.1506ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 5
@@ -25,12 +25,12 @@ FAIL  reduced motion keeps the state change and drops the time (0.1406ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 103.4613
+ℹ duration_ms 103.5917
 
 ✖ failing tests:
 
 test at tests\effects.test.mjs:7:1
-✖ a placement plans one press on the chosen cell (0.911ms)
+✖ a placement plans one press on the chosen cell (1.3909ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   0 !== 1
@@ -49,7 +49,7 @@ test at tests\effects.test.mjs:7:1
   }
 
 test at tests\effects.test.mjs:22:1
-✖ reduced motion keeps the state change and drops the time (0.1406ms)
+✖ reduced motion keeps the state change and drops the time (0.2525ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'ms')
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-effects-plan/tests/effects.test.mjs:25:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)

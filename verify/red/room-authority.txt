@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a move out of turn is refused and the board does not move (1.24ms)
+FAIL  a move out of turn is refused and the board does not move (2.3201ms)
 FAIL  failing tests:
-FAIL  a move out of turn is refused and the board does not move (1.24ms)
+FAIL  a move out of turn is refused and the board does not move (2.3201ms)
 
-✔ two seats join, and a third is refused (0.9558ms)
-✖ a move out of turn is refused and the board does not move (1.24ms)
-✔ an occupied or out of range cell is refused (0.1891ms)
-✔ a full match ends inside the paper limit and both seats see the same board and tape (0.9005ms)
-✔ the same seed and the same moves print the same strips, every time (1.3658ms)
-✔ a classic room never rolls a power (0.3098ms)
-✔ a rematch clears the board and keeps the seats (0.2586ms)
-✔ a snapshot is plain JSON, so it can cross the wire (0.2897ms)
-✔ a room code is four letters and a seed is a six digit number (0.3515ms)
+✔ two seats join, and a third is refused (1.1153ms)
+✖ a move out of turn is refused and the board does not move (2.3201ms)
+✔ an occupied or out of range cell is refused (0.2979ms)
+✔ a full match ends inside the paper limit and both seats see the same board and tape (1.2599ms)
+✔ the same seed and the same moves print the same strips, every time (1.9026ms)
+✔ a classic room never rolls a power (0.2464ms)
+✔ a rematch clears the board and keeps the seats (0.1851ms)
+✔ a snapshot is plain JSON, so it can cross the wire (0.2416ms)
+✔ a room code is four letters and a seed is a six digit number (0.3916ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 8
@@ -25,12 +25,12 @@ FAIL  a move out of turn is refused and the board does not move (1.24ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 182.2567
+ℹ duration_ms 157.0179
 
 ✖ failing tests:
 
 test at tests\room.test.mjs:36:1
-✖ a move out of turn is refused and the board does not move (1.24ms)
+✖ a move out of turn is refused and the board does not move (2.3201ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   true !== false

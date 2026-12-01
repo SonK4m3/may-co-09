@@ -125,7 +125,7 @@ const defects = [
     find: "    matches: block.matches + 1,",
     replace: "    matches: block.matches + 2,",
     args: ["--test", "tests/profile.test.mjs"],
-    expect: "FAIL  a win on the small board counts once",
+    expect: "FAIL  recordMatch adds one 3x3 win",
   },
   {
     id: "effects-plan",

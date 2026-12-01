@@ -224,3 +224,55 @@ ts	id	event	commit	hash	note	result
 2026-12-01T11:02:04Z	profile-record	add	006f3c6	c60d86ad21824502	A finished match is recorded once in the local profile, with the board, the outcome and the powers seen, and never mutates the old record.	unchecked
 2026-12-01T11:02:05Z	effects-plan	add	006f3c6	738eb8efaf9968b6	A turn plans a press on the chosen cell and one acted beat per touched cell, and reduced motion keeps the state change with no time.	unchecked
 2026-12-01T11:02:05Z	waived-tools-balance-mjs	waive	006f3c6		a measurement tool: it plays seeded matches and prints a balance report, with no game rule of its own	waived
+2026-12-01T11:24:23Z	board-legal	run	8e2741d	d50975d92c235935	exit 0, 94.4 s	holds
+2026-12-01T11:28:33Z	board-legal	run	8e2741d	d50975d92c235935	exit 0, 286.1 s	holds
+2026-12-01T11:33:19Z	board-legal	sync	8e2741d	d50975d92c235935	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again against the new code	holds
+2026-12-01T16:35:58Z	board-legal	run	8e2741d	d50975d92c235935	exit 0, 367.9 s	holds
+2026-12-01T16:42:07Z	board-legal	sync	8e2741d	d50975d92c235935	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again against the new code	holds
+2026-12-01T16:42:08Z	win-from-board	run	8e2741d	83be56351026441a	exit 0, 422.9 s	holds
+2026-12-01T16:49:11Z	win-from-board	sync	8e2741d	83be56351026441a	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again against the new code	holds
+2026-12-01T16:49:12Z	turn-guards	run	8e2741d	170550eb0a06e3f2	exit 0, 479.3 s	holds
+2026-12-01T16:57:11Z	turn-guards	sync	8e2741d	170550eb0a06e3f2	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again against the new code	holds
+2026-12-01T16:58:24Z	board-legal	run	8e2741d	d50975d92c235935	exit 0, 36.4 s	holds
+2026-12-01T16:59:00Z	board-legal	sync	8e2741d	d50975d92c235935	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T16:59:01Z	win-from-board	run	8e2741d	83be56351026441a	exit 0, 35.1 s	holds
+2026-12-01T16:59:36Z	win-from-board	sync	8e2741d	83be56351026441a	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T16:59:37Z	turn-guards	run	8e2741d	170550eb0a06e3f2	exit 0, 35.7 s	holds
+2026-12-01T17:00:13Z	turn-guards	sync	8e2741d	170550eb0a06e3f2	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:00:13Z	turn-handover	run	8e2741d	8176489775fea4cb	exit 0, 35 s	holds
+2026-12-01T17:00:49Z	turn-handover	sync	8e2741d	8176489775fea4cb	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:00:49Z	pure-transitions	run	8e2741d	d50975d92c235935	timed out after 600 s, 1758.6 s	broken
+2026-12-01T17:30:12Z	match-ends	run	8e2741d	8176489775fea4cb	exit 0, 1 s	holds
+2026-12-01T17:30:13Z	match-ends	sync	8e2741d	8176489775fea4cb	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:30:14Z	mark-count	run	8e2741d	170550eb0a06e3f2	exit 0, 45.4 s	holds
+2026-12-01T17:31:00Z	mark-count	sync	8e2741d	170550eb0a06e3f2	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:01Z	tape-order	run	8e2741d	8176489775fea4cb	exit 0, 0.5 s	holds
+2026-12-01T17:31:02Z	tape-order	sync	8e2741d	8176489775fea4cb	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:02Z	machine-strength	run	8e2741d	550ee896f3b92e91	exit 0, 3 s	holds
+2026-12-01T17:31:06Z	machine-strength	sync	8e2741d	550ee896f3b92e91	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:06Z	replay-seed	run	8e2741d	28725b6188dbbab7	exit 0, 3.8 s	holds
+2026-12-01T17:31:11Z	replay-seed	sync	8e2741d	28725b6188dbbab7	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:11Z	classic-mode	run	8e2741d	8176489775fea4cb	exit 0, 0.4 s	holds
+2026-12-01T17:31:12Z	classic-mode	sync	8e2741d	8176489775fea4cb	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:12Z	room-authority	run	8e2741d	0adfa810ec14b6e1	exit 0, 6.1 s	holds
+2026-12-01T17:31:19Z	room-authority	sync	8e2741d	0adfa810ec14b6e1	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:20Z	settings-shape	run	8e2741d	b175ea8522b56ca2	exit 0, 0.8 s	holds
+2026-12-01T17:31:21Z	settings-shape	sync	8e2741d	b175ea8522b56ca2	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:21Z	wire-messages	run	8e2741d	488227df1b0f0051	exit 0, 0.6 s	holds
+2026-12-01T17:31:22Z	wire-messages	sync	8e2741d	488227df1b0f0051	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:23Z	qr-encoding	run	8e2741d	e14266ed4b2a6f56	exit 0, 0.6 s	holds
+2026-12-01T17:31:24Z	qr-encoding	sync	8e2741d	e14266ed4b2a6f56	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:24Z	board-geometry	run	8e2741d	5f5c884bdb6a0c51	exit 0, 0.6 s	holds
+2026-12-01T17:31:25Z	board-geometry	sync	8e2741d	5f5c884bdb6a0c51	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:26Z	powers-catalogue	run	8e2741d	41469c695484c55e	exit 0, 0.6 s	holds
+2026-12-01T17:31:27Z	powers-catalogue	sync	8e2741d	41469c695484c55e	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:27Z	profile-record	run	8e2741d	8fff20e50cd16232	exit 0, 0.5 s	holds
+2026-12-01T17:31:28Z	profile-record	sync	8e2741d	8fff20e50cd16232	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:29Z	effects-plan	run	8e2741d	bee435b11fe7a2a2	exit 0, 0.4 s	holds
+2026-12-01T17:31:30Z	effects-plan	sync	8e2741d	bee435b11fe7a2a2	V5: twenty powers in two families, the board module for both sizes, the profile and the effects; every row was read again at a 5000 state bound	holds
+2026-12-01T17:31:30Z	board-legal	run	8e2741d	d50975d92c235935	exit 0, 36.2 s	holds
+2026-12-01T17:32:07Z	win-from-board	run	8e2741d	83be56351026441a	exit 0, 34.9 s	holds
+2026-12-01T17:32:42Z	turn-guards	run	8e2741d	170550eb0a06e3f2	exit 0, 45.6 s	holds
+2026-12-01T17:33:29Z	turn-handover	run	8e2741d	8176489775fea4cb	exit 0, 46.4 s	holds
+2026-12-01T17:34:16Z	pure-transitions	run	8e2741d	d50975d92c235935	exit 0, 47.4 s	holds
+2026-12-01T17:35:04Z	match-ends	run	8e2741d	8176489775fea4cb	exit 0, 1.4 s	holds
