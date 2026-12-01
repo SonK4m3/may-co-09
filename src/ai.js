@@ -79,7 +79,9 @@ export function chooseMove(state, level = "normal", rand = Math.random) {
     const pick = Math.floor(rand() * moves.length);
     return moves[Math.min(pick, moves.length - 1)];
   }
-  if (level === "hard") return perfectMove(state.board, state.turn);
+  // Minimax only fits the small board; the big board is too wide to search, so
+  // it gets the same win-then-block-then-greedy move at every strength.
+  if (level === "hard") return state.board.length === 9 ? perfectMove(state.board, state.turn) : normalMove(state.board, state.turn);
   return normalMove(state.board, state.turn);
 }
 

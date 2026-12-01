@@ -5,10 +5,12 @@
 // The store and the document are injected, so the module is testable in Node.
 
 import { KEYS, readJson, writeJson } from "./store.js";
+import { DEFAULT_BOARD, isBoardId } from "./board.js";
 
 export const DEFAULTS = {
   mode: "machine",
   level: "normal",
+  boardId: DEFAULT_BOARD,
   theme: "night",
   sound: false,
   classic: false,
@@ -29,6 +31,7 @@ export function normalize(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   return {
     mode: pick(source.mode, MODES, DEFAULTS.mode),
+    boardId: isBoardId(source.boardId) ? source.boardId : DEFAULTS.boardId,
     level: pick(source.level, LEVELS, DEFAULTS.level),
     theme: pick(source.theme, THEMES, DEFAULTS.theme),
     sound: source.sound === true,

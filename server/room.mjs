@@ -12,14 +12,15 @@ import { randomCode, randomSeed, seedRand, validCell } from "../src/net/protocol
 export const MAX_IDLE_MS = 3 * 60 * 60 * 1000;
 export const MAX_EVENTS = 8;
 
-export function createRoom({ code, seed, classic = false, now = Date.now() }) {
+export function createRoom({ code, seed, classic = false, boardId = "3x3", now = Date.now() }) {
   return {
     code,
     seed,
+    boardId,
     classic: Boolean(classic),
     seats: { x: null, o: null },
     tokens: { x: "", o: "" },
-    game: createGame({ classic }),
+    game: createGame({ classic, boardId }),
     rand: seedRand(seed),
     started: false,
     touched: now,
@@ -37,10 +38,10 @@ function event(room, type, seat = null) {
   return room.events[room.events.length - 1];
 }
 
-export function newRoom({ now = Date.now(), taken = [], rand } = {}) {
+export function newRoom({ now = Date.now(), taken = [], rand, boardId = "3x3" } = {}) {
   const code = randomCode(rand, taken);
   const seed = randomSeed(rand);
-  return createRoom({ code, seed, now });
+  return createRoom({ code, seed, boardId, now });
 }
 
 export function seatOf(room, connId) {
@@ -101,7 +102,7 @@ export function start(room) {
   if (!room) return { ok: false, error: "no-room" };
   if (room.started && !room.game.over) return { ok: false, error: "already-started" };
   if (!room.seats.x || !room.seats.o) return { ok: false, error: "waiting" };
-  room.game = createGame({ classic: room.classic });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId });
   room.rand = seedRand(room.seed);
   room.started = true;
   room.moves = 0;
@@ -139,7 +140,7 @@ export function vote(room, connId) {
   if (room.votes.x && room.votes.o) {
     const seed = randomSeed();
     room.seed = seed;
-    room.game = createGame({ classic: room.classic });
+    room.game = createGame({ classic: room.classic, boardId: room.boardId });
     room.rand = seedRand(seed);
     room.started = true;
     room.moves = 0;
@@ -154,7 +155,7 @@ export function vote(room, connId) {
 export function rematch(room, seed = room.seed) {
   if (!room) return { ok: false, error: "no-room" };
   room.seed = seed;
-  room.game = createGame({ classic: room.classic });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId });
   room.rand = seedRand(seed);
   room.started = true;
   room.moves = 0;
@@ -187,6 +188,7 @@ export function status(room) {
 export function snapshot(room, seat = null) {
   return {
     code: room.code,
+    boardId: room.boardId,
     seat,
     seed: room.seed,
     classic: room.classic,

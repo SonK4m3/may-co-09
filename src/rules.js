@@ -2,21 +2,34 @@
 // state, so the same state and the same rand always give the same result. The
 // screen calls the steps one at a time to animate between them; a test or the
 // property checker calls playTurn, which runs the same steps in the same order.
+//
+// The board is not always nine cells: src/board.js owns the size, the win
+// length and the paper limit, and every step here reads them from the state.
 
 import { EMPTY, X, O, fullLine, winnerOf, emptyCells, boardScore } from "./score.js";
 import { POWER_CHANCE, pickPower, resolvePower } from "./powers.js";
+import { boardOf, DEFAULT_BOARD, isBoardId } from "./board.js";
 
 export { EMPTY, X, O, winnerOf, emptyCells, fullLine, boardScore };
-export const MAX_TURNS = 12;
+export { boardOf, isBoardId };
+
+export const MAX_TURNS = 12; // the 3x3 paper limit, kept for the old callers
+export const METER_THRESHOLD = 3;
 
 export function other(side) {
   return side === X ? O : X;
 }
 
 export function createGame(options = {}) {
+  const id = options.boardId && isBoardId(options.boardId) ? options.boardId : DEFAULT_BOARD;
+  const config = boardOf(id);
   return {
+    boardId: id,
+    boardSize: config.size,
+    winLength: config.win,
+    paperLimit: config.paperTurns,
     classic: Boolean(options.classic),
-    board: new Array(9).fill(EMPTY),
+    board: new Array(config.size * config.size).fill(EMPTY),
     turn: X,
     lastCell: null,
     over: false,
@@ -24,11 +37,13 @@ export function createGame(options = {}) {
     line: null,
     skip: null, // side that loses its next turn
     silenced: null, // side whose next roll is cancelled
-    turns: 0, // completed turns, capped by MAX_TURNS
+    turns: 0, // completed turns, capped by paperLimit
     roll: null, // the power rolled on the current turn, if any
     hint: null, // the cell the NHÌN power points at, for this turn only
+    meterThreshold: METER_THRESHOLD,
+    meters: { [X]: 0, [O]: 0 }, // banked TÍCH LUỸ charges, one meter per side
     tape: [], // newest last: {kind, side, power, outcome, effect, target}
-    powers: [], // every power that fired this match: {side, power, outcome}
+    powers: [], // every power that fired this match: {side, power, outcome, family}
     lastEvent: null,
   };
 }
@@ -43,7 +58,7 @@ export function canPlay(state, cell) {
     !state.over &&
     Number.isInteger(cell) &&
     cell >= 0 &&
-    cell <= 8 &&
+    cell < state.board.length &&
     state.board[cell] === EMPTY
   );
 }
@@ -97,9 +112,10 @@ export function rollFor(state, rand = Math.random) {
   return { state: { ...state, roll: power }, power, reason: "hit" };
 }
 
-// Step 3. Resolve the rolled power on the board.
+// Step 3. Resolve the rolled power on the board: a THI TRIỂN power acts now, a
+// TÍCH LUỸ power banks charges and pays when its meter crosses the threshold.
 export function applyPower(state, power) {
-  if (!power) return { state, outcome: "none" };
+  if (!power) return { state, outcome: "none", cells: [] };
   const result = resolvePower(state, power);
   const next = {
     ...state,
@@ -107,14 +123,29 @@ export function applyPower(state, power) {
     hint: result.hint ?? null,
     skip: result.skip,
     silenced: result.silenced,
+    meters: result.meters ?? state.meters,
     roll: null,
-    powers: [...state.powers, { side: state.turn, power, outcome: result.outcome }],
+    powers: [
+      ...state.powers,
+      {
+        side: state.turn,
+        power,
+        outcome: result.outcome,
+        family: result.family ?? "cast",
+        banked: result.banked ?? 0,
+        paid: result.paid ?? false,
+      },
+    ],
   };
   return {
     state: pushTape(next, {
       kind: "power",
       power,
+      family: result.family ?? "cast",
       outcome: result.outcome,
+      banked: result.banked ?? 0,
+      meter: result.meters ? result.meters[state.turn] : null,
+      paid: result.paid ?? false,
       hint: result.hint ?? null,
       targets: result.targets ?? null,
       cell: state.lastCell,
@@ -124,6 +155,7 @@ export function applyPower(state, power) {
     }),
     outcome: result.outcome,
     cells: result.cells,
+    family: result.family ?? "cast",
   };
 }
 
@@ -154,7 +186,7 @@ export function endTurn(state) {
       { kind: "full" }
     );
   }
-  if (turns >= MAX_TURNS) {
+  if (turns >= state.paperLimit) {
     return pushTape(
       { ...state, turns, over: true, winner: 0, lastEvent: { type: "draw", reason: "paper" } },
       { kind: "paper" }
@@ -186,11 +218,13 @@ export function playTurn(state, cell, rand = Math.random) {
   const rolled = rollFor(next, rand);
   next = rolled.state;
   let outcome = "none";
+  let family = null;
   if (rolled.power) {
     const applied = applyPower(next, rolled.power);
     next = applied.state;
     outcome = applied.outcome;
+    family = applied.family;
   }
   next = endTurn(next);
-  return { state: next, ok: true, power: rolled.power, outcome, reason: rolled.reason };
+  return { state: next, ok: true, power: rolled.power, outcome, family, reason: rolled.reason };
 }

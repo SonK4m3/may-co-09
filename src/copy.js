@@ -106,6 +106,30 @@ export const DAILY = {
   line: (day, streak) => `THỬ THÁCH NGÀY ${day}${streak > 1 ? ` · CHUỖI ${streak} NGÀY` : ""}`,
 };
 
+export const BOARD = {
+  label: "BÀN CỜ",
+  small: "3x3",
+  large: "10x10",
+  hint: "3x3 thắng ba, 12 lượt. 10x10 thắng bốn, 40 lượt.",
+};
+
+export const PROFILE = {
+  title: "NGƯỜI CHƠI",
+  name: "TÊN",
+  face: "MẶT MÁY",
+  reset: "XOÁ HỒ SƠ",
+  saved: "ĐÃ LƯU",
+  stats: (w, l, d) => `${w} THẮNG · ${l} THUA · ${d} HÒA`,
+  matches: (n) => `${n} VÁN`,
+  seen: "QUYỀN NĂNG ĐÃ GẶP",
+  none: "CHƯA GẶP",
+};
+
+export const FAMILY = {
+  cast: "THI TRIỂN",
+  bank: "TÍCH LUỸ",
+};
+
 export const SETTINGS = {
   title: "CÀI MÁY",
   mode: "CHẾ ĐỘ",

@@ -1,91 +1,54 @@
-// The eight hidden powers. Pure functions of the game state: a power takes the
-// board it lands on and gives back the board after its effect, plus the cells
-// it touched so the screen can animate exactly those cells.
+// The engine for the twenty powers. Pure: a state in, a state out.
 //
-// No DOM, no clock, no randomness beyond the injected `rand`.
+// Two families: a THI TRIỂN power acts now; a TÍCH LUỸ power banks charges on
+// its caster's meter and pays when the meter reaches state.meterThreshold, and
+// the remainder stays banked for the rest of the match. The board is whatever
+// size the state says, so nothing here counts to nine.
 
-import { EMPTY, X, O, emptyCells, boardScore, scoreWith } from "./score.js";
+import { EMPTY, boardScore, scoreWith, emptyCells, linesFor } from "./score.js";
+import {
+  FAMILY_LABELS,
+  POWER_BY_ID,
+  POWER_CATALOG,
+  POWER_ORDER,
+  WEIGHTS,
+  marksOf,
+  other,
+  availablePowers,
+} from "./powers/catalog.js";
 
-// Chance that one pick rolls a power at all. Tuned by the density test.
 export const POWER_CHANCE = 0.6;
+export const POWER_WEIGHTS = WEIGHTS;
 
-// Relative weights inside a hit. Bomb is still the most common because it is
-// the easiest to read from the board alone; the two new ones sit at the rare end.
-export const POWER_WEIGHTS = {
-  bomb: 22,
-  steal: 14,
-  twin: 14,
-  freeze: 11,
-  swap: 10,
-  silence: 9,
-  peek: 10,
-  blast: 10,
-};
+export { POWER_ORDER, POWER_CATALOG, POWER_BY_ID, FAMILY_LABELS, other, availablePowers };
 
-export const POWER_ORDER = [
-  "bomb",
-  "steal",
-  "twin",
-  "freeze",
-  "swap",
-  "silence",
-  "peek",
-  "blast",
-];
-
-export function other(side) {
-  return side === X ? O : X;
-}
-
-function marksOf(board, side) {
-  const out = [];
-  for (let i = 0; i < 9; i += 1) if (board[i] === side) out.push(i);
-  return out;
-}
-
-// A power that has nothing to act on is never rolled, so a hit always does
-// something. Steal and bomb need a mark to take, twin and peek need a free
-// cell, swap needs one mark on each side, and blast needs two rival marks.
-export function availablePowers(state) {
-  const side = state.turn;
-  const rivalMarks = marksOf(state.board, other(side)).length;
-  const ownMarks = marksOf(state.board, side).length;
-  const free = emptyCells(state.board).length;
-  return POWER_ORDER.filter((key) => {
-    if (key === "bomb" || key === "steal") return rivalMarks > 0;
-    if (key === "twin" || key === "peek") return free > 0;
-    if (key === "swap") return ownMarks > 0 && rivalMarks > 0;
-    if (key === "blast") return rivalMarks > 1;
-    return true;
-  });
-}
-
-// Pick a power from the table for this state. `rand` returns [0, 1) and is
-// consumed once, so a test can force a power by returning a fixed number.
+// One rand, one decision, so the same seed gives the same roll on both seats.
 export function pickPower(state, rand = Math.random) {
   const list = state ? availablePowers(state) : POWER_ORDER;
-  const total = list.reduce((sum, key) => sum + POWER_WEIGHTS[key], 0);
+  const total = list.reduce((sum, id) => sum + (WEIGHTS[id] || 0), 0);
   if (!total) return null;
   let roll = rand() * total;
-  for (const key of list) {
-    roll -= POWER_WEIGHTS[key];
-    if (roll < 0) return key;
+  for (const id of list) {
+    roll -= WEIGHTS[id] || 0;
+    if (roll < 0) return id;
   }
   return list[list.length - 1];
 }
 
-// The opponent mark worth removing (bomb) or taking (steal), as the index that
-// most improves the mover's score. Ties go to the lowest index so the same
-// board always makes the same choice.
-function bestOpponentTarget(board, side, mode, skip = []) {
-  const rival = other(side);
+/* ---------- targeting, all of it sized by the board ---------- */
+
+function deltaIf(board, side, index, mode) {
   const now = boardScore(board, side);
+  const put = mode === "steal" ? side : EMPTY;
+  return scoreWith(board, side, [[index, put]]) - now;
+}
+
+function pickThreat(board, side, mode = "bomb", skip = []) {
   let best = null;
   let bestDelta = -Infinity;
-  for (const index of marksOf(board, rival)) {
+  for (const index of marksOf(board, other(side))) {
     if (skip.includes(index)) continue;
-    const put = mode === "steal" ? side : EMPTY;
-    const delta = scoreWith(board, side, [[index, put]]) - now;
+    const delta = deltaIf(board, side, index, mode);
     if (delta > bestDelta) {
       bestDelta = delta;
       best = index;
@@ -94,12 +57,28 @@ function bestOpponentTarget(board, side, mode, skip = []) {
   return best;
 }
 
-function bestEmptyCell(board, side) {
-  const now = boardScore(board, side);
+function pickLeastThreat(board, side, mode = "bomb", skip = []) {
+  let worst = null;
+  let worstDelta = Infinity;
+  for (const index of marksOf(board, other(side))) {
+    if (skip.includes(index)) continue;
+    const delta = deltaIf(board, side, index, mode);
+    if (delta < worstDelta) {
+      worstDelta = delta;
+      worst = index;
+    }
+  }
+  return worst;
+}
+
+function pickEmpty(board, side, pick = "bestEmpty") {
+  const free = emptyCells(board);
+  if (free.length === 0) return null;
+  if (pick === "anyEmpty") return free[0];
   let best = null;
   let bestDelta = -Infinity;
-  for (const index of emptyCells(board)) {
-    const delta = scoreWith(board, side, [[index, side]]) - now;
+  for (const index of free) {
+    const delta = scoreWith(board, side, [[index, side]]) - boardScore(board, side);
     if (delta > bestDelta) {
       bestDelta = delta;
       best = index;
@@ -108,123 +87,144 @@ function bestEmptyCell(board, side) {
   return best;
 }
 
-function bestSwap(board, side) {
+function pickSwap(board, side, pick = "best") {
   const rival = other(side);
-  const now = boardScore(board, side);
   let best = null;
-  let bestDelta = -Infinity;
+  let bestDelta = pick === "worst" ? Infinity : -Infinity;
   for (const mine of marksOf(board, side)) {
     for (const theirs of marksOf(board, rival)) {
-      const swapped = board.slice();
-      swapped[mine] = rival;
-      swapped[theirs] = side;
-      const delta = boardScore(swapped, side) - now;
-      // Prefer the biggest gain, then the pair closest to the placed mark.
-      if (delta > bestDelta) {
+      const next = board.slice();
+      next[mine] = rival;
+      next[theirs] = side;
+      const delta = boardScore(next, side) - boardScore(board, side);
+      const better = pick === "worst" ? delta < bestDelta : delta > bestDelta;
+      if (better) {
         bestDelta = delta;
-        best = { mine, theirs, delta };
+        best = { mine, theirs };
       }
     }
   }
   return best;
 }
 
-// Resolve one power. Returns a fresh object; the input state is never changed.
-// outcome is "applied", "dud" (no legal target, board unchanged) or "none"
-// (a power that changed nothing on purpose, so it cannot hurt the mover).
-export function resolvePower(state, power) {
+/* ---------- one effect, on one board ---------- */
+
+function applyEffect(state, effect) {
   const board = state.board.slice();
   const side = state.turn;
-  const rival = other(side);
-  const base = {
-    board,
-    skip: state.skip,
-    silenced: state.silenced,
-    outcome: "applied",
-    cells: [],
-  };
+  const cells = [];
+  const base = { board, outcome: "applied", cells };
 
-  if (power === "bomb") {
-    const target = bestOpponentTarget(state.board, side, "bomb");
-    if (target === null) return { ...base, outcome: "dud", power };
-    board[target] = EMPTY;
-    return { ...base, board, target, cells: [{ index: target, action: "clear" }], power };
-  }
-
-  if (power === "blast") {
-    const first = bestOpponentTarget(state.board, side, "bomb");
-    if (first === null) return { ...base, outcome: "dud", power };
-    const afterFirst = board.slice();
-    afterFirst[first] = EMPTY;
-    const second = bestOpponentTarget(afterFirst, side, "bomb");
-    if (second === null) {
-      board[first] = EMPTY;
-      return { ...base, board, targets: [first], cells: [{ index: first, action: "clear" }], power };
+  if (effect.kind === "remove") {
+    const targets = [];
+    let skip = [];
+    const count = Math.min(effect.count || 1, 2);
+    for (let i = 0; i < count; i += 1) {
+      const target = effect.pick === "least" ? pickLeastThreat(board, side, "bomb", skip) : pickThreat(board, side, "bomb", skip);
+      if (target === null) break;
+      board[target] = EMPTY;
+      targets.push(target);
+      skip = [...skip, target];
+      cells.push({ index: target, action: "clear" });
     }
-    board[first] = EMPTY;
-    board[second] = EMPTY;
-    return {
-      ...base,
-      board,
-      targets: [first, second],
-      cells: [
-        { index: first, action: "clear" },
-        { index: second, action: "clear" },
-      ],
-      power,
-    };
+    if (targets.length === 0) return { ...base, outcome: "dud", cells: [] };
+    return { ...base, targets, target: targets[0] };
   }
 
-  if (power === "steal") {
-    const target = bestOpponentTarget(state.board, side, "steal");
-    if (target === null) return { ...base, outcome: "dud", power };
+  if (effect.kind === "convert") {
+    const target = effect.pick === "least" ? pickLeastThreat(board, side, "steal") : pickThreat(board, side, "steal");
+    if (target === null) return { ...base, outcome: "dud", cells: [] };
     board[target] = side;
-    return { ...base, board, target, cells: [{ index: target, action: "convert" }], power };
+    return { ...base, target, cells: [{ index: target, action: "convert" }] };
   }
 
-  if (power === "twin") {
-    const target = bestEmptyCell(state.board, side);
-    if (target === null) return { ...base, outcome: "dud", power };
+  if (effect.kind === "add") {
+    const target = pickEmpty(board, side, effect.pick);
+    if (target === null) return { ...base, outcome: "dud", cells: [] };
     board[target] = side;
-    return { ...base, board, target, cells: [{ index: target, action: "add" }], power };
+    return { ...base, target, cells: [{ index: target, action: "add" }] };
   }
 
-  if (power === "freeze") {
-    return { ...base, skip: rival, cells: [], power };
-  }
-
-  if (power === "silence") {
-    return { ...base, silenced: rival, cells: [], power };
-  }
-
-  if (power === "peek") {
-    // A hint, not a board change: the best empty cell for the mover by the same
-    // scoring the rest of the rules use, so it is honest at every difficulty.
-    const hint = bestEmptyCell(state.board, side);
-    if (hint === null) return { ...base, outcome: "dud", power };
-    return { ...base, hint, cells: [{ index: hint, action: "hint" }], power };
-  }
-
-  if (power === "swap") {
-    const pair = bestSwap(state.board, side);
-    if (!pair || pair.delta <= 0) {
-      return { ...base, outcome: "none", cells: [], power };
-    }
-    board[pair.mine] = rival;
+  if (effect.kind === "swap") {
+    const pair = pickSwap(board, side, effect.pick);
+    if (!pair) return { ...base, outcome: "none", cells: [] };
+    board[pair.mine] = other(side);
     board[pair.theirs] = side;
     return {
       ...base,
-      board,
       from: pair.mine,
       to: pair.theirs,
       cells: [
         { index: pair.mine, action: "out" },
         { index: pair.theirs, action: "in" },
       ],
-      power,
     };
   }
 
-  // An unknown power is not allowed to change the board.
-  return { ...base, outcome: "dud", power };
+  if (effect.kind === "freeze") return { ...base, skip: other(side) };
+  if (effect.kind === "silence") return { ...base, silenced: other(side) };
+
+  if (effect.kind === "hint") {
+    const hint = pickEmpty(board, side, effect.pick);
+    if (hint === null) return { ...base, outcome: "dud", cells: [] };
+    return { ...base, hint, cells: [{ index: hint, action: "hint" }] };
+  }
+
+  return { ...base, outcome: "dud", cells: [] };
+}
+
+/* ---------- the public step rules.js calls ---------- */
+
+export function resolvePower(state, powerId) {
+  const power = POWER_BY_ID[powerId];
+  const base = {
+    board: state.board,
+    skip: state.skip,
+    silenced: state.silenced,
+    outcome: "dud",
+    cells: [],
+    family: "cast",
+    banked: 0,
+    paid: false,
+    power: powerId,
+  };
+  if (!power) return base;
+  if (!availablePowers(state).includes(powerId)) return base;
+
+  if (power.family === "bank") {
+    const side = state.turn;
+    const meters = { ...state.meters };
+    meters[side] = (meters[side] || 0) + (power.effect.charges || 1);
+    let paid = false;
+    let payout = { board: state.board, cells: [], outcome: "none" };
+    if (meters[side] >= state.meterThreshold) {
+      meters[side] -= state.meterThreshold;
+      paid = true;
+      payout = applyEffect(state, power.effect.pay);
+    }
+    return {
+      ...base,
+      board: payout.board,
+      skip: payout.skip ?? state.skip,
+      silenced: payout.silenced ?? state.silenced,
+      hint: payout.hint ?? null,
+      target: payout.target ?? null,
+      targets: payout.targets ?? null,
+      from: payout.from ?? null,
+      to: payout.to ?? null,
+      cells: payout.cells || [],
+      family: "bank",
+      banked: power.effect.charges || 1,
+      paid,
+      meters,
+      outcome: paid ? (payout.outcome === "dud" ? "dud" : "applied") : "applied",
+    };
+  }
+
+  const result = applyEffect(state, power.effect);
+  return { ...base, ...result, family: "cast" };
+}
+
+export function lineCount(board) {
+  return linesFor(board).length;
 }

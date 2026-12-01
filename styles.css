@@ -2405,3 +2405,155 @@ html[data-theme="day"] .sheet__invite {
 html[data-theme="day"] .ticket__qr {
   border-color: #c9c0ae;
 }
+/* ---------- V5: the press, the acted cells, the big board, the profile ---------- */
+
+/* Where the player pressed: a quick ring that reads as a key bottoming out. */
+.cell.is-pressed {
+  animation: pressDown 240ms var(--ease);
+}
+
+@keyframes pressDown {
+  0% { transform: scale(1); }
+  45% { transform: scale(0.96); box-shadow: 0 0 0 2px var(--led), 0 0 18px rgba(182, 242, 58, 0.35); }
+  100% { transform: scale(1); }
+}
+
+/* Where the power acted: one beat per touched cell, coloured by what it did. */
+.cell.is-acted {
+  animation: actedBeat 380ms var(--ease);
+}
+
+.cell.is-acted--clear {
+  animation: actedClear 380ms var(--ease);
+}
+
+.cell.is-acted--hint {
+  animation: actedHint 380ms var(--ease);
+}
+
+@keyframes actedBeat {
+  0% { box-shadow: 0 0 0 0 rgba(182, 242, 58, 0.55); }
+  60% { box-shadow: 0 0 0 6px rgba(182, 242, 58, 0.18); }
+  100% { box-shadow: 0 0 0 0 rgba(182, 242, 58, 0); }
+}
+
+@keyframes actedClear {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82) rotate(4deg); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes actedHint {
+  0%, 100% { outline: 2px dashed var(--led); outline-offset: -3px; }
+  50% { outline: 4px dashed var(--led); outline-offset: -6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell.is-pressed,
+  .cell.is-acted,
+  .cell.is-acted--clear,
+  .cell.is-acted--hint {
+    animation: none;
+    outline: 2px solid var(--led);
+    outline-offset: -3px;
+  }
+}
+
+/* The big board: same bezel, ten columns, smaller keys and marks. */
+.board[data-size="10"] {
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+  padding: 6px;
+}
+
+.board[data-size="10"] .cell {
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+.board[data-size="10"] .cell__num {
+  font-size: 9px;
+}
+
+.board[data-size="10"] .mark {
+  width: 62%;
+  height: 62%;
+}
+
+.board[data-size="10"] .cell.is-clearing .mark,
+.board[data-size="10"] .cell.is-burst .mark {
+  width: 62%;
+}
+
+/* The profile block on the rules sheet. */
+.sheet__profile {
+  margin: 2px 0 10px;
+  padding: 8px 0 10px;
+  border-bottom: 1px dashed var(--paper-line);
+  display: grid;
+  gap: 8px;
+}
+
+.profile__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile__name {
+  flex: 1 1 120px;
+  min-height: var(--tap);
+  padding: 0 10px;
+  border: 1px solid var(--paper-line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--paper-ink);
+}
+
+.profile__faces {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.face {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--paper-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.face[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.face svg {
+  width: 22px;
+  height: 22px;
+}
+
+.profile__stats {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--paper-mute);
+}
+
+.profile__seen {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--paper-ink);
+}

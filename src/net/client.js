@@ -28,6 +28,7 @@ export function createClient({
   const state = {
     status: "idle", // idle | connecting | open | closed | failed
     room: null,
+    boardId: "3x3",
     seat: null,
     token: "",
     snapshot: null,
@@ -129,8 +130,9 @@ export function createClient({
       setStatus("open");
       rawSend(MSG.hello, { name: state.name });
       if (want && want.type === "create") {
+        const ask = want.boardId;
         want = null;
-        rawSend(MSG.create, {});
+        rawSend(MSG.create, ask ? { boardId: ask } : {});
       } else if (want && want.type === "join") {
         const code = want.code;
         want = null;
@@ -148,6 +150,7 @@ export function createClient({
       const type = message.t;
       if (type === MSG.created || type === MSG.joined) {
         state.room = message.code;
+        state.boardId = message.boardId || "3x3";
         state.seat = message.seat;
         state.token = typeof message.token === "string" ? message.token : "";
         state.joined = true;
@@ -195,11 +198,11 @@ export function createClient({
     open();
   }
 
-  function create() {
-    want = { type: "create" };
+  function create(boardId) {
+    want = { type: "create", boardId };
     if (state.status === "open") {
       want = null;
-      rawSend(MSG.create, {});
+      rawSend(MSG.create, boardId ? { boardId } : {});
       return;
     }
     if (state.status !== "connecting") open();

@@ -63,6 +63,12 @@ export function validSeat(seat) {
   return SEATS.includes(seat);
 }
 
+export const BOARD_IDS = ["3x3", "10x10"];
+
+export function validBoard(id) {
+  return BOARD_IDS.includes(id);
+}
+
 export function validSeed(seed) {
   return Number.isInteger(seed) && seed >= 100000 && seed <= 999999;
 }

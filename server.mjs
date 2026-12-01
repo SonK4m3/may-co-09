@@ -25,7 +25,7 @@ import {
   idle,
   MAX_IDLE_MS,
 } from "./server/room.mjs";
-import { MSG, encode, decode, validCell, validCode, PROTOCOL, randomSeed } from "./src/net/protocol.js";
+import { MSG, encode, decode, validCell, validCode, validBoard, PROTOCOL, randomSeed } from "./src/net/protocol.js";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const serveStatic = createStatic(ROOT);
@@ -181,12 +181,13 @@ function handle(conn, raw) {
   }
 
   if (type === MSG.create) {
-    const room = newRoom({ taken: [...rooms.keys()] });
+    const boardId = validBoard(message.boardId) ? message.boardId : "3x3";
+    const room = newRoom({ taken: [...rooms.keys()], boardId });
     rooms.set(room.code, room);
     const result = join(room, conn.id, "", () => randomUUID());
     conn.room = room;
     conn.seat = result.seat;
-    send(conn, MSG.created, { code: room.code, seat: result.seat, seed: room.seed, token: result.token, proto: PROTOCOL });
+    send(conn, MSG.created, { code: room.code, boardId: room.boardId, seat: result.seat, seed: room.seed, token: result.token, proto: PROTOCOL });
     broadcast(room);
     return;
   }
@@ -195,10 +196,14 @@ function handle(conn, raw) {
     const code = typeof message.code === "string" ? message.code.toUpperCase() : "";
     if (!validCode(code)) return send(conn, MSG.refused, { error: "bad-code" });
     const room = ensureRoom(code);
-    const result = join(room, conn.id);
+    if (message.boardId && validBoard(message.boardId) && message.boardId !== room.boardId) {
+      return send(conn, MSG.refused, { error: "wrong-board", code });
+    }
+    const result = join(room, conn.id, typeof message.token === "string" ? message.token : "", () => randomUUID());
     if (!result.ok) return send(conn, MSG.refused, { error: result.error, code });
     conn.room = room;
-    send(conn, MSG.joined, { code: room.code, seat: result.seat, seed: room.seed, proto: PROTOCOL });
+    conn.seat = result.seat;
+    send(conn, MSG.joined, { code: room.code, boardId: room.boardId, seat: result.seat, seed: room.seed, token: result.token, proto: PROTOCOL });
     // Two seats in one room is the start: nobody has to press a button twice.
     start(room);
     broadcast(room);

@@ -40,6 +40,8 @@ import { createAudio } from "./audio.js";
 import { createClient } from "./net/client.js";
 import { MSG, inviteLink, validCode } from "./net/protocol.js";
 import { drawQr } from "./net/qr.js";
+import { planPlacement, planResolution, effectClass, planDuration } from "./effects.js";
+import { boardOf } from "./board.js";
 
 const $ = (sel) => document.querySelector(sel);
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -458,16 +460,26 @@ let receiptTimer = null;
 const cellsDom = [];
 
 /* ---------- board build ---------- */
-for (let i = 0; i < 9; i += 1) {
-  const cell = document.createElement("button");
-  cell.type = "button";
-  cell.className = "cell";
-  cell.dataset.cell = String(i);
-  cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span>`;
-  cell.addEventListener("click", () => onBoardTap(i));
-  dom.board.append(cell);
-  cellsDom.push(cell);
+// The face is built from the game, so the 10x10 board is the same code with a
+// bigger number: no second screen, no second markup.
+function buildBoard(size) {
+  cellsDom.length = 0;
+  dom.board.innerHTML = "";
+  dom.board.dataset.size = String(size);
+  dom.board.setAttribute("aria-label", size === 10 ? "Bàn cờ mười nhân mười" : "Bàn cờ ba nhân ba");
+  for (let i = 0; i < size * size; i += 1) {
+    const cell = document.createElement("button");
+    cell.type = "button";
+    cell.className = "cell";
+    cell.dataset.cell = String(i);
+    cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span>`;
+    cell.addEventListener("click", () => onBoardTap(i));
+    dom.board.append(cell);
+    cellsDom.push(cell);
+  }
 }
+
+buildBoard(game.boardSize);
 
 /* ---------- painting ---------- */
 function markHtml(value) {
@@ -475,6 +487,7 @@ function markHtml(value) {
 }
 
 function paintBoard({ placed = null } = {}) {
+  if (cellsDom.length !== game.board.length) buildBoard(game.boardSize);
   cellsDom.forEach((cell, i) => {
     const value = game.board[i];
     const mark = cell.querySelector(".cell__mark");
