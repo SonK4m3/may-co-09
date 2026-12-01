@@ -113,10 +113,17 @@ test("two clients play one room through the real server", async (t) => {
   const afterWrong = host.messages.filter((m) => m.t === "snapshot").pop();
   assert.deepEqual(afterWrong.snapshot.game.board, beforeWrong.snapshot.game.board, "a refused move leaves the board alone");
 
-  guest.send({ t: "move", v: 1, cell: 0 });
-  await sleep(350);
+  // The room rolls powers from its seed, so the guest takes any empty cell the
+  // snapshot shows rather than a fixed index, and both seats must agree after it.
+  const freeCell = lastHost.snapshot.game.board.findIndex((value) => value === 0 || value === null);
+  assert.notEqual(freeCell, -1, "the board still has a free cell");
+  guest.send({ t: "move", v: 1, cell: freeCell });
+  await sleep(400);
   const afterGuest = host.messages.filter((m) => m.t === "snapshot").pop();
-  assert.equal(afterGuest.snapshot.game.board[0], 2, "the guest mark lands on both seats");
+  const guestAfter = guest.messages.filter((m) => m.t === "snapshot").pop();
+  assert.equal(afterGuest.snapshot.game.board[freeCell], 2, "the guest mark lands on the board both seats see");
+  assert.deepEqual(afterGuest.snapshot.game.board, guestAfter.snapshot.game.board, "the guest's own snapshot agrees");
+  assert.equal(afterGuest.snapshot.game.turns > 1, true, "the room counted the turn");
 
   host.ws.send("not json");
   await sleep(200);

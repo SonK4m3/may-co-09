@@ -128,3 +128,43 @@ ts	id	event	commit	hash	note	result
 2026-12-01T08:09:54Z	board-legal	sync	8f2abc9	d3871f69f7f47dff	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
 2026-12-01T08:09:55Z	win-from-board	run	8f2abc9	3b560aff796a8014	exit 0, 239.7 s	holds
 2026-12-01T08:13:55Z	win-from-board	sync	8f2abc9	3b560aff796a8014	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:13:56Z	turn-guards	run	f7d0f48	09dbbe008be5bf9c	exit 0, 71.5 s	holds
+2026-12-01T08:15:08Z	turn-guards	sync	f7d0f48	09dbbe008be5bf9c	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:15:08Z	turn-handover	run	f7d0f48	bda479c55f0712c2	exit 0, 70.8 s	holds
+2026-12-01T08:16:20Z	turn-handover	sync	f7d0f48	bda479c55f0712c2	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:16:20Z	pure-transitions	run	f7d0f48	d3871f69f7f47dff	exit 0, 36.8 s	holds
+2026-12-01T08:16:57Z	pure-transitions	sync	f7d0f48	d3871f69f7f47dff	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:16:58Z	match-ends	run	f7d0f48	bda479c55f0712c2	exit 0, 0.3 s	holds
+2026-12-01T08:16:58Z	match-ends	sync	f7d0f48	bda479c55f0712c2	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:16:58Z	mark-count	run	f7d0f48	09dbbe008be5bf9c	exit 0, 25.6 s	holds
+2026-12-01T08:17:24Z	mark-count	sync	f7d0f48	09dbbe008be5bf9c	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:24Z	tape-order	run	f7d0f48	bda479c55f0712c2	exit 0, 0.2 s	holds
+2026-12-01T08:17:25Z	tape-order	sync	f7d0f48	bda479c55f0712c2	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:25Z	machine-strength	run	f7d0f48	c1845a49484b99a4	exit 0, 0.7 s	holds
+2026-12-01T08:17:26Z	machine-strength	sync	f7d0f48	c1845a49484b99a4	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:26Z	replay-seed	run	f7d0f48	28725b6188dbbab7	exit 0, 0.8 s	holds
+2026-12-01T08:17:27Z	replay-seed	sync	f7d0f48	28725b6188dbbab7	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:27Z	classic-mode	run	f7d0f48	bda479c55f0712c2	exit 0, 0.2 s	holds
+2026-12-01T08:17:28Z	classic-mode	sync	f7d0f48	bda479c55f0712c2	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:28Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 1, 2.3 s	broken
+2026-12-01T08:17:30Z	settings-shape	run	f7d0f48	e2fbd9d3b5c2a5d2	exit 0, 0.2 s	holds
+2026-12-01T08:17:31Z	settings-shape	sync	f7d0f48	e2fbd9d3b5c2a5d2	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:31Z	wire-messages	run	f7d0f48	68bb60f11da823ae	exit 0, 0.2 s	holds
+2026-12-01T08:17:31Z	wire-messages	sync	f7d0f48	68bb60f11da823ae	V3: the base split into modules and the online room added; the rules are untouched and the new rows cover the room, the wire and the settings shape	holds
+2026-12-01T08:17:32Z	board-legal	run	f7d0f48	d3871f69f7f47dff	exit 0, 33.1 s	holds
+2026-12-01T08:18:05Z	win-from-board	run	f7d0f48	3b560aff796a8014	exit 0, 35.1 s	holds
+2026-12-01T08:18:40Z	turn-guards	run	f7d0f48	09dbbe008be5bf9c	exit 0, 30.1 s	holds
+2026-12-01T08:19:11Z	turn-handover	run	f7d0f48	bda479c55f0712c2	exit 0, 29.9 s	holds
+2026-12-01T08:19:41Z	pure-transitions	run	f7d0f48	d3871f69f7f47dff	exit 0, 36.1 s	holds
+2026-12-01T08:20:17Z	match-ends	run	f7d0f48	bda479c55f0712c2	exit 0, 0.4 s	holds
+2026-12-01T08:20:18Z	mark-count	run	f7d0f48	09dbbe008be5bf9c	exit 0, 31.8 s	holds
+2026-12-01T08:20:50Z	tape-order	run	f7d0f48	bda479c55f0712c2	exit 0, 0.3 s	holds
+2026-12-01T08:20:50Z	machine-strength	run	f7d0f48	c1845a49484b99a4	exit 0, 1.1 s	holds
+2026-12-01T08:20:51Z	replay-seed	run	f7d0f48	28725b6188dbbab7	exit 0, 1 s	holds
+2026-12-01T08:20:53Z	classic-mode	run	f7d0f48	bda479c55f0712c2	exit 0, 0.3 s	holds
+2026-12-01T08:20:53Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 1, 1.9 s	broken
+2026-12-01T08:20:55Z	settings-shape	run	f7d0f48	e2fbd9d3b5c2a5d2	exit 0, 0.2 s	holds
+2026-12-01T08:20:56Z	wire-messages	run	f7d0f48	68bb60f11da823ae	exit 0, 0.2 s	holds
+2026-12-01T08:21:51Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 0, 2.4 s	holds
+2026-12-01T08:21:54Z	room-authority	sync	f7d0f48	cdfe254c80a8d42b	the two-seat test now takes any free cell the snapshot shows, because the room rolls powers from its seed; ran three times in a row and the server test passes every time	holds
+2026-12-01T08:21:54Z	room-authority	run	f7d0f48	cdfe254c80a8d42b	exit 0, 2.5 s	holds
