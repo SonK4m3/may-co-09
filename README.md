@@ -31,6 +31,16 @@ npm test                 # 25 test: luật chơi, sáu quyền năng, độ khó
 node tests/wiring.mjs    # trình duyệt thật: bấm ô, đọc cuộn giấy, Enter, ván mới, console sạch
 ```
 
+Luật chơi còn có hai lớp kiểm tra nữa:
+
+```sh
+node verify/check.mjs                  # máy kiểm tra property: 20.000 trạng thái, 6 tính chất
+node --test verify/                     # các bản kiểm tra lấy mẫu: ván phải kết thúc, cuộn giấy đúng phe, mã ván phát lại được
+node verify/redrun.mjs                 # gieo lỗi vào một bản sao và chứng minh mỗi tính chất bắt được lỗi của nó
+```
+
+`verify/ledger.tsv` là sổ: mười tính chất đang giữ, sáu tệp keo được miễn trừ có lý do. `100x verify status` phải xanh.
+
 Hai tham số trên thanh địa chỉ là hook phát triển: `?seed=123456` chơi lại đúng một ván, `?debug=0.99` ép mọi lượt gieo trượt (dùng trong test). Người chơi bình thường không cần cả hai.
 
 `tests/wiring.mjs` cần Playwright, thứ dự án này không cài. Nó tìm ở `PLAYWRIGHT_MODULE`, hoặc trong `~/.100x/node_modules/playwright` (chỗ 100x cài sẵn). Không có thì script báo rõ và dừng.
@@ -52,6 +62,7 @@ src/icons.js   SVG của quân cờ và quyền năng
 src/ui.js      nối luật với màn hình, không chứa luật
 serve.mjs      server 20 dòng, không dependency
 tests/         node:test + wiring
+verify/        property checker, các test lấy mẫu, sổ tính chất, các lần chạy đỏ
 ```
 
 Luật chơi nằm trong `src/rules.js` và `src/powers.js` dưới dạng hàm thuần: cùng một trạng thái và cùng một `rand` luôn cho cùng một kết quả. Màn hình chỉ gọi từng bước để có thời gian chạy hiệu ứng. Vì vậy test, trình kiểm tra property và trình duyệt đều chạy đúng một bộ luật.
