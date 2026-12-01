@@ -283,26 +283,79 @@ function onOnlineEvent(event) {
   }
 }
 
-function ensureOnline() {
+function ensureClient() {
   if (online) return online;
   online = createClient({
     url: socketUrl(settings, location),
     onEvent: onOnlineEvent,
     onStatus: onOnlineStatus,
   });
-  online.connect();
   return online;
 }
 
-function openOnline() {
+// A known static host is answered without a request, so the console stays clean.
+const STATIC_HOSTS = /(^|\.)(vercel\.app|netlify\.app|netlify\.com|github\.io|pages\.dev|web\.app|firebaseapp\.com|surge\.sh)$/;
+
+function knownStaticHost() {
+  return STATIC_HOSTS.test(location.hostname) && location.protocol === "https:";
+}
+
+// A host that is not known to be static gets one question: only a process
+// running server.mjs answers it.
+let probeCache = { at: 0, ready: false };
+
+async function probeServer() {
+  try {
+    const answer = await fetch(new URL("healthz", location.href), { cache: "no-store" });
+    if (!answer.ok) return false;
+    const body = await answer.json();
+    return body && body.ok === true;
+  } catch {
+    return false;
+  }
+}
+
+// One question per quarter minute: the sheet opens, an action runs, and both
+// read the same answer without a second request.
+async function serverReady() {
+  if (settings.server) return true;
+  if (knownStaticHost()) return false;
+  if (Date.now() - probeCache.at < 15000) return probeCache.ready;
+  const ready = await probeServer();
+  probeCache = { at: Date.now(), ready };
+  return ready;
+}
+
+function offlineStatus() {
+  if (dom.onlineStatus) {
+    dom.onlineStatus.textContent = "CHƯA CÓ MÁY CHỦ — CHẠY node server.mjs HOẶC NHẬP ĐỊA CHỈ BÊN DƯỚI";
+  }
+}
+
+// Every room action goes through here, so no action can open a socket on a
+// host that cannot answer one.
+async function withServer(action) {
+  const ready = await serverReady();
+  if (!ready) {
+    offlineStatus();
+    return null;
+  }
+  const client = ensureClient();
+  if (client.state.status !== "open") client.connect();
+  action(client);
+  return client;
+}
+
+async function openOnline() {
   if (!dom.onlineDialog) return;
-  ensureOnline();
   paintOnline();
+  const ready = await serverReady();
+  if (!ready) offlineStatus();
   if (!dom.onlineDialog.open) dom.onlineDialog.showModal();
   const wanted = new URLSearchParams(location.search).get("room");
   if (wanted && validCode(wanted.toUpperCase()) && !onlineAutoTried) {
     onlineAutoTried = true;
-    online.join(wanted.toUpperCase());
+    withServer((client) => client.join(wanted.toUpperCase()));
   }
 }
 
@@ -983,8 +1036,7 @@ if (dom.onlineBtn) {
   dom.onlineBtn.addEventListener("click", openOnline);
   dom.onlineClose.addEventListener("click", () => dom.onlineDialog.close());
   dom.onlineCreate.addEventListener("click", () => {
-    const client = ensureOnline();
-    client.create();
+    withServer((client) => client.create());
   });
   dom.onlineJoinBtn.addEventListener("click", () => {
     const code = (dom.onlineJoin.value || "").trim().toUpperCase();
@@ -992,10 +1044,10 @@ if (dom.onlineBtn) {
       dom.onlineStatus.textContent = "MÃ PHÒNG GỒM 4 KÝ TỰ";
       return;
     }
-    ensureOnline().join(code);
+    withServer((client) => client.join(code));
   });
-  dom.onlineStart.addEventListener("click", () => ensureOnline().startMatch());
-  dom.onlineRematch.addEventListener("click", () => ensureOnline().rematch());
+  dom.onlineStart.addEventListener("click", () => withServer((client) => client.startMatch()));
+  dom.onlineRematch.addEventListener("click", () => withServer((client) => client.rematch()));
   dom.onlineCopy.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(dom.onlineInvite.textContent || "");
@@ -1015,7 +1067,9 @@ if (dom.onlineBtn) {
       online.close();
       online = null;
     }
-    ensureOnline();
+    serverReady().then((ready) => {
+      if (!ready) offlineStatus();
+    });
   });
 }
 
