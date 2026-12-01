@@ -60,40 +60,14 @@ export const TAPE = {
   fullNote: "không còn ô trống",
 };
 
-export const POWERS = {
-  bomb: {
-    name: "BOM",
-    rule: "Xoá một quân đối thủ đang nguy hiểm nhất.",
-  },
-  steal: {
-    name: "CHIẾM",
-    rule: "Biến một quân đối thủ thành quân của mình.",
-  },
-  twin: {
-    name: "NHÂN ĐÔI",
-    rule: "Đặt thêm một quân nữa vào ô trống tốt nhất.",
-  },
-  freeze: {
-    name: "ĐÓNG BĂNG",
-    rule: "Đối thủ mất lượt kế tiếp.",
-  },
-  swap: {
-    name: "HOÁN VỊ",
-    rule: "Đổi chỗ một quân mình với một quân đối thủ.",
-  },
-  silence: {
-    name: "CÂM LẶNG",
-    rule: "Đối thủ không gieo được ở lượt kế tiếp.",
-  },
-  peek: {
-    name: "NHÌN",
-    rule: "Chỉ ra ô trống tốt nhất cho bạn.",
-  },
-  blast: {
-    name: "NỔ KÉP",
-    rule: "Xoá hai quân đối thủ nguy hiểm nhất.",
-  },
-};
+import { POWER_CATALOG, FAMILY_LABELS } from "./powers/catalog.js";
+
+export const POWERS = Object.fromEntries(
+  POWER_CATALOG.map((power) => [
+    power.id,
+    { name: power.name, rule: power.rule, family: power.family, familyLabel: FAMILY_LABELS[power.family] },
+  ])
+);
 
 export const DAILY = {
   title: "THỬ THÁCH NGÀY",
@@ -147,6 +121,14 @@ export const SETTINGS = {
 };
 
 export const TAPE_CLASSIC = "CỔ ĐIỂN";
+
+export const EFFECT = {
+  press: "ĐẶT",
+  cast: "THI TRIỂN",
+  bank: "TÍCH LUỸ",
+  charges: (n) => `${n} ĐIỆN`,
+  meter: (n) => `METER ${n}/3`,
+};
 
 export const MODE = {
   machine: "MÁY",

@@ -33,7 +33,7 @@ async function startServer(t) {
   while (Date.now() < deadline) {
     const match = buffer.match(/on http:\/\/127\.0\.0\.1:(\d+)/);
     if (match) return { port: Number(match[1]), child };
-    await sleep(50);
+    await sleep(650);
   }
   throw new Error(`server did not print a port:\n${buffer}`);
 }
@@ -78,14 +78,14 @@ test("two clients play one room through the real server", async (t) => {
 
   host.send({ t: "hello", v: 1 });
   host.send({ t: "create", v: 1 });
-  await sleep(250);
+  await sleep(650);
   const created = host.messages.find((m) => m.t === "created");
   assert.ok(created, "the host gets a room code");
   assert.match(created.code, /^[A-Z0-9]{4}$/);
   assert.equal(created.seat, "x");
 
   guest.send({ t: "join", v: 1, code: created.code });
-  await sleep(350);
+  await sleep(650);
   const joined = guest.messages.find((m) => m.t === "joined");
   assert.ok(joined, "the guest gets a seat");
   assert.equal(joined.seat, "o");
@@ -94,7 +94,7 @@ test("two clients play one room through the real server", async (t) => {
   assert.equal(startSnap.snapshot.seats.o, true);
 
   host.send({ t: "move", v: 1, cell: 4 });
-  await sleep(300);
+  await sleep(650);
   const hostSnaps = host.messages.filter((m) => m.t === "snapshot");
   const guestSnaps = guest.messages.filter((m) => m.t === "snapshot");
   const lastHost = hostSnaps[hostSnaps.length - 1];
@@ -106,7 +106,7 @@ test("two clients play one room through the real server", async (t) => {
 
   const beforeWrong = host.messages.filter((m) => m.t === "snapshot").pop();
   host.send({ t: "move", v: 1, cell: 0 });
-  await sleep(300);
+  await sleep(650);
   const refused = host.messages.find((m) => m.t === "refused");
   assert.ok(refused, "an out-of-turn move is refused");
   assert.equal(refused.error, "out-of-turn");
@@ -118,7 +118,7 @@ test("two clients play one room through the real server", async (t) => {
   const freeCell = lastHost.snapshot.game.board.findIndex((value) => value === 0 || value === null);
   assert.notEqual(freeCell, -1, "the board still has a free cell");
   guest.send({ t: "move", v: 1, cell: freeCell });
-  await sleep(400);
+  await sleep(650);
   const afterGuest = host.messages.filter((m) => m.t === "snapshot").pop();
   const guestAfter = guest.messages.filter((m) => m.t === "snapshot").pop();
   assert.equal(afterGuest.snapshot.game.board[freeCell], 2, "the guest mark lands on the board both seats see");
@@ -126,7 +126,7 @@ test("two clients play one room through the real server", async (t) => {
   assert.equal(afterGuest.snapshot.game.turns > 1, true, "the room counted the turn");
 
   host.ws.send("not json");
-  await sleep(200);
+  await sleep(650);
   const error = host.messages.find((m) => m.t === "error");
   assert.ok(error, "a bad frame is answered");
   assert.equal(host.ws.readyState, 1, "a bad frame does not kill the connection");

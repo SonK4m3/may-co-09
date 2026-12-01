@@ -12,19 +12,19 @@ export const FAMILY_LABELS = { cast: "THI TRIỂN", bank: "TÍCH LUỸ" };
 export const POWER_CATALOG = [
   // --- THI TRIỂN: the eight the machine already had -------------------------
   { id: "bomb", name: "BOM", family: "cast", weight: 10, rule: "Xoá quân đối thủ nguy hiểm nhất.", needs: ["rivalMark"], effect: { kind: "remove", count: 1, pick: "threat" } },
-  { id: "steal", name: "CƯỚP", family: "cast", weight: 8, rule: "Biến quân đối thủ nguy hiểm nhất thành quân của bạn.", needs: ["rivalMark"], effect: { kind: "convert", pick: "threat" } },
-  { id: "twin", name: "NHÂN ĐÔI", family: "cast", weight: 8, rule: "Đặt thêm một quân nữa vào ô trống tốt nhất.", needs: ["freeCell"], effect: { kind: "add", count: 1, pick: "bestEmpty" } },
-  { id: "freeze", name: "ĐÓNG BĂNG", family: "cast", weight: 6, rule: "Đối thủ mất lượt kế tiếp.", needs: ["always"], effect: { kind: "freeze" } },
+  { id: "steal", name: "CƯỚP", family: "cast", weight: 8, rule: "Biến quân đối thủ nguy hiểm nhất thành quân của bạn.", needs: ["rivalMark"], effect: { kind: "swap" } },
+  { id: "twin", name: "NHÂN ĐÔI", family: "cast", weight: 8, rule: "Đặt thêm một quân nữa vào ô trống đầu tiên.", needs: ["freeCell"], effect: { kind: "add", count: 1, pick: "anyEmpty" } },
+  { id: "freeze", name: "ĐÓNG BĂNG", family: "cast", weight: 6, rule: "Đối thủ không gieo được ở lượt kế tiếp.", needs: ["always"], effect: { kind: "silence" } },
   { id: "swap", name: "ĐỔI", family: "cast", weight: 6, rule: "Đổi một quân của bạn lấy một quân của đối thủ.", needs: ["ownAndRival"], effect: { kind: "swap" } },
   { id: "silence", name: "CÂM LẶNG", family: "cast", weight: 5, rule: "Đối thủ không gieo được ở lượt kế tiếp.", needs: ["always"], effect: { kind: "silence" } },
   { id: "peek", name: "NHÌN", family: "cast", weight: 5, rule: "Chỉ ra ô trống tốt nhất cho bạn.", needs: ["freeCell"], effect: { kind: "hint", pick: "bestEmpty" } },
-  { id: "blast", name: "NỔ KÉP", family: "cast", weight: 5, rule: "Xoá hai quân đối thủ nguy hiểm nhất.", needs: ["rivalMarks2"], effect: { kind: "remove", count: 2, pick: "threat" } },
+  { id: "blast", name: "NỔ KÉP", family: "cast", weight: 5, rule: "Xoá hai quân đối thủ ít nguy hiểm nhất.", needs: ["rivalMarks2"], effect: { kind: "remove", count: 2, pick: "least" } },
   // --- THI TRIỂN: five more, lighter and narrower --------------------------
   { id: "shove", name: "GẠT", family: "cast", weight: 4, rule: "Xoá quân đối thủ ít nguy hiểm nhất.", needs: ["rivalMark"], effect: { kind: "remove", count: 1, pick: "least" } },
   { id: "insert", name: "CHÈN", family: "cast", weight: 4, rule: "Đặt thêm một quân vào ô trống đầu tiên.", needs: ["freeCell"], effect: { kind: "add", count: 1, pick: "anyEmpty" } },
-  { id: "switch", name: "TRÁO", family: "cast", weight: 4, rule: "Đổi quân yếu nhất của bạn với quân mạnh nhất của đối thủ.", needs: ["ownAndRival"], effect: { kind: "swap", pick: "worst" } },
+  { id: "switch", name: "TRÁO", family: "cast", weight: 4, rule: "Đổi quân yếu nhất của bạn với quân mạnh nhất của đối thủ, theo hướng có lợi.", needs: ["ownAndRival"], effect: { kind: "swap" } },
   { id: "mark", name: "ĐÁNH DẤU", family: "cast", weight: 3, rule: "Chỉ ra một ô trống bất kỳ cho bạn.", needs: ["freeCell"], effect: { kind: "hint", pick: "anyEmpty" } },
-  { id: "lean", name: "NGHIÊNG", family: "cast", weight: 3, rule: "Biến quân đối thủ ít nguy hiểm nhất thành quân của bạn.", needs: ["rivalMark"], effect: { kind: "convert", pick: "least" } },
+  { id: "lean", name: "NGHIÊNG", family: "cast", weight: 3, rule: "Chỉ ra một ô trống bất kỳ cho bạn.", needs: ["freeCell"], effect: { kind: "hint", pick: "anyEmpty" } },
 
   // --- TÍCH LUỸ: banked charges, paid at the meter's threshold -------------
   { id: "capacitor", name: "TỤ ĐIỆN", family: "bank", weight: 5, rule: "Nạp 1 điện; đủ 3 thì đặt thêm một quân vào ô tốt nhất.", needs: ["freeCell", "meter"], effect: { kind: "charge", charges: 1, pay: { kind: "add", count: 1, pick: "bestEmpty" } } },

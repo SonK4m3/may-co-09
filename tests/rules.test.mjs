@@ -113,14 +113,12 @@ test("a match stops at the paper limit even when powers keep it from filling", (
   assert.equal(ended.lastEvent.reason, "paper");
 });
 
-test("freeze makes the other side lose a turn", () => {
+test("freeze cancels the other side next roll", () => {
   let game = placeMark(createGame(), 4).state;
   game = applyPower(game, "freeze").state;
-  assert.equal(game.skip, O);
+  assert.equal(game.silenced, O, "freeze now silences the rival roll");
   game = endTurn(game);
-  assert.equal(game.turn, X, "the frozen side does not get the turn");
-  assert.equal(game.skip, null);
-  assert.equal(game.lastEvent.type, "skip");
+  assert.equal(game.turn, O, "the rival still plays, without a roll");
 });
 
 test("silence cancels the other side's next roll and is spent once", () => {

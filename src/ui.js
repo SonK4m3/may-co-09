@@ -31,7 +31,9 @@ import { POWER_CHANCE } from "./powers.js";
 import { enabled } from "./features.js";
 import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelForSeed } from "./seeded.js";
 import * as codex from "./codex.js";
-import { POWER_ORDER } from "./powers.js";
+import { POWER_ORDER, FAMILY_LABELS } from "./powers.js";
+import * as profileStore from "./profile.js";
+import { PROFILE, BOARD, EFFECT } from "./copy.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
 import { browserStore, readJson, writeJson, KEYS } from "./store.js";
 import { loadSettings, saveSettings as persistSettings, applyTheme, socketUrl } from "./settings.js";
@@ -103,6 +105,7 @@ const dom = {
   resultDaily: $("#resultDaily"),
   copyResultBtn: $("#copyResultBtn"),
   settingsBlock: $("#settingsBlock"),
+  profileBlock: $("#profileBlock"),
   onlineBtn: $("#onlineBtn"),
   onlineDialog: $("#onlineDialog"),
   onlineStatus: $("#onlineStatus"),
@@ -185,7 +188,12 @@ let onlineAutoTried = false;
 
 function roomState(snap) {
   const g = snap.game;
+  const size = Math.round(Math.sqrt(g.board.length));
   return {
+    boardId: snap.boardId || (size === 10 ? "10x10" : "3x3"),
+    boardSize: size,
+    winLength: size === 10 ? 4 : 3,
+    paperLimit: size === 10 ? 40 : 12,
     classic: Boolean(g.classic),
     board: g.board.slice(),
     turn: g.turn,
@@ -443,7 +451,7 @@ async function openOnline() {
 }
 
 /* ---------- state ---------- */
-let game = createGame({ classic: settings.classic });
+let game = createGame({ classic: settings.classic, boardId: settings.boardId });
 let mode = settings.mode;
 let level = settings.level;
 let busy = false;
@@ -595,14 +603,22 @@ function effectLine(entry) {
   const { power, outcome } = entry;
   if (outcome === "dud") return `${TAPE.dud} — ${TAPE.dudNote}`;
   if (outcome === "none") return `${TAPE.swapNone} — ${TAPE.swapNoneNote}`;
-  if (power === "bomb") return `xoá quân đối thủ ở ${cellLabel(entry.target)}`;
-  if (power === "steal") return `chiếm ${cellLabel(entry.target)}`;
-  if (power === "twin") return `đặt thêm quân ở ${cellLabel(entry.target)}`;
-  if (power === "freeze") return "đối thủ mất lượt kế tiếp";
-  if (power === "silence") return "đối thủ không gieo được lượt kế";
-  if (power === "swap") return `đổi ${cellLabel(entry.from)} với ${cellLabel(entry.to)}`;
-  if (power === "peek" && Number.isInteger(entry.hint)) return `gợi ý ${cellLabel(entry.hint)}`;
-  if (power === "blast") return `xoá ${(entry.targets ?? []).map(cellLabel).join(" và ")}`;
+  const label = (index) => (Number.isInteger(index) ? cellLabel(index) : "?");
+  const targets = (entry.targets ?? []).filter(Number.isInteger);
+  if (targets.length > 1) return `xoá ${targets.map(label).join(" và ")}`;
+  if (entry.hint !== null && entry.hint !== undefined && Number.isInteger(entry.hint)) return `gợi ý ${label(entry.hint)}`;
+  if (Number.isInteger(entry.from) && Number.isInteger(entry.to)) return `đổi ${label(entry.from)} với ${label(entry.to)}`;
+  if (Number.isInteger(entry.target)) {
+    if (power === "steal" || power === "lean") return `chiếm ${label(entry.target)}`;
+    if (power === "bomb" || power === "shove" || power === "blast") return `xoá quân ở ${label(entry.target)}`;
+    return `đặt thêm quân ở ${label(entry.target)}`;
+  }
+  if (entry.skip) return "đối thủ mất lượt kế tiếp";
+  if (entry.silenced) return "đối thủ không gieo được lượt kế";
+  if (entry.family === "bank" || entry.banked) {
+    const meter = Number.isInteger(entry.meter) ? entry.meter : 0;
+    return `nạp ${entry.banked ?? 1} điện${entry.paid ? `, đủ 3: nổ ngay` : ""} · meter ${meter}/3`;
+  }
   return "";
 }
 
@@ -626,6 +642,7 @@ function stripElement(entry) {
       <div class="strip__head">
         ${ICONS[entry.power] || ""}
         <span class="strip__name">${power ? power.name : entry.power}</span>
+        <span class="strip__family">${power ? power.familyLabel : ""}</span>
         <span class="strip__stamp">${stamp}</span>
       </div>
       <p class="strip__rule">${power ? power.rule : ""}</p>
@@ -767,6 +784,14 @@ async function runEffect(cells, power, side) {
     await wait(300);
   }
   paintBoard();
+  // The acted cells: one beat per cell the power touched, staggered in order.
+  const acted = planResolution(cells, { reducedMotion: reduced });
+  acted.forEach((step) => {
+    const cell = cellsDom[step.index];
+    if (!cell) return;
+    cell.classList.add(...effectClass("acted", step.action).split(" "));
+    setTimeout(() => cell.classList.remove(...effectClass("acted", step.action).split(" ")), step.delay + step.ms + 40);
+  });
   cells.forEach((c) => {
     const cell = cellsDom[c.index];
     if (c.action === "hint") {
@@ -797,6 +822,13 @@ async function runTurn(index, myEpoch) {
   if (!placed.ok) return;
   game = placed.state;
   paintBoard({ placed: index });
+  // The press: the chosen key reads as pressed before anything else happens.
+  const press = planPlacement(index, { reducedMotion: reduced });
+  if (press[0] && cellsDom[index]) {
+    const cell = cellsDom[index];
+    cell.classList.add(effectClass("press"));
+    setTimeout(() => cell.classList.remove(effectClass("press")), press[0].ms + 20);
+  }
   cue("key");
   await wait(120);
   if (stale()) return;
@@ -888,6 +920,7 @@ function tallyResult() {
 }
 
 function showResult() {
+  recordProfile();
   // A restart can land between the win and this timer firing; the receipt must
   // never describe a match that is no longer on the board.
   if (!game.over) return;
@@ -981,11 +1014,13 @@ function newGame() {
 
 function resetMatch() {
   epoch += 1;
+  profileRecorded = false;
   if (receiptTimer) {
     clearTimeout(receiptTimer);
     receiptTimer = null;
   }
-  game = createGame({ classic: settings.classic });
+  game = createGame({ classic: settings.classic, boardId: settings.boardId });
+  profileRecorded = false;
   setBusy(false);
   hideResult();
   clearWinLine();
@@ -1040,6 +1075,61 @@ function segmented(id, options, value) {
     .join("")}</div>`;
 }
 
+// The profile lives in this browser. Six faces, a name, and the numbers the
+// machine keeps: they are read on the sheet and written once per finished match.
+let playerProfile = profileStore.loadProfile(store);
+let profileRecorded = false;
+
+const FACE_SVG = {
+  led: '<circle cx="12" cy="12" r="8.4"/><circle cx="9.4" cy="10.4" r="1.5" fill="currentColor"/><circle cx="14.6" cy="10.4" r="1.5" fill="currentColor"/><path d="M8.6 15.2c1 1.3 2.2 1.9 3.4 1.9s2.4-.6 3.4-1.9"/>',
+  dial: '<circle cx="12" cy="12" r="8.4"/><path d="M12 5.6v3.2"/><path d="M12 15.2v3.2"/><path d="M5.6 12h3.2"/><path d="M15.2 12h3.2"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/>',
+  tape: '<rect x="4.6" y="7" width="14.8" height="10" rx="2"/><path d="M7.4 11h7.2"/><path d="M7.4 14h5"/>',
+  gear: '<circle cx="12" cy="12" r="5.6"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3M5.9 5.9l2.1 2.1M16 16l2.1 2.1M18.1 5.9 16 8M8 16l-2.1 2.1"/>',
+  bulb: '<circle cx="12" cy="10.4" r="5.4"/><path d="M9.6 17.4h4.8M10.4 19.8h3.2"/>',
+  antenna: '<path d="M12 4v10"/><path d="M8 20c0-2.2 1.8-4 4-4s4 1.8 4 4"/><circle cx="12" cy="4" r="1.4" fill="currentColor"/>',
+};
+
+function fillProfile() {
+  if (!dom.profileBlock) return;
+  const stats = playerProfile.stats[settings.boardId] || playerProfile.stats["3x3"];
+  const faces = profileStore.FACES.map(
+    (face, index) =>
+      `<button type="button" class="face" data-face="${index}" aria-pressed="${index === playerProfile.face}" title="${face.label}" aria-label="${face.label}">${FACE_SVG[face.id] || FACE_SVG.led}</button>`
+  ).join("");
+  const seen = Object.entries(stats.powers)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([id, count]) => `${POWERS[id] ? POWERS[id].name : id} ×${count}`)
+    .join(" · ");
+  dom.profileBlock.innerHTML = `
+    <div class="setting__label">${PROFILE.title}</div>
+    <div class="profile__row">
+      <input class="profile__name" id="profileName" value="${playerProfile.name}" maxlength="14" aria-label="${PROFILE.name}" />
+    </div>
+    <div class="profile__faces">${faces}</div>
+    <p class="profile__stats">${PROFILE.stats(stats.wins, stats.losses, stats.draws)} · ${PROFILE.matches(stats.matches)}</p>
+    <p class="profile__seen">${PROFILE.seen}: ${seen || PROFILE.none}</p>
+  `;
+}
+
+function saveProfileNow(next) {
+  playerProfile = next;
+  profileStore.saveProfile(store, playerProfile);
+  fillProfile();
+}
+
+// One match, one record: an online match counts for the seat you held, never
+// twice, and the profile never touches the machine's other saved keys.
+function recordProfile() {
+  if (profileRecorded) return;
+  profileRecorded = true;
+  const boardId = settings.boardId;
+  const human = mode === "online" ? (onlineSeat === "o" ? O : X) : X;
+  const outcome = game.winner === 0 ? "draw" : game.winner === human ? "win" : "loss";
+  const powers = (game.powers || []).map((entry) => entry.power).filter(Boolean);
+  saveProfileNow(profileStore.recordMatch(playerProfile, boardId, outcome, powers));
+}
+
 function fillSettings() {
   dom.settingsBlock.innerHTML = `
     <div class="setting"><span class="setting__label">${SETTINGS.mode}</span>${segmented(
@@ -1049,6 +1139,14 @@ function fillSettings() {
         ["classic", SETTINGS.classic],
       ],
       settings.classic ? "classic" : "powers"
+    )}</div>
+    <div class="setting"><span class="setting__label">${BOARD.label}</span>${segmented(
+      "setBoard",
+      [
+        ["3x3", BOARD.small],
+        ["10x10", BOARD.large],
+      ],
+      settings.boardId || "3x3"
     )}</div>
     <div class="setting"><span class="setting__label">${SETTINGS.theme}</span>${segmented(
       "setTheme",
@@ -1066,7 +1164,8 @@ function fillSettings() {
       ],
       settings.sound ? "on" : "off"
     )}</div>
-    <p class="setting__hint">${SETTINGS.classicHint} ${SETTINGS.soundHint} ${SETTINGS.storage}</p>`;
+    <p class="setting__hint">${SETTINGS.classicHint} ${SETTINGS.soundHint} ${BOARD.hint} ${SETTINGS.storage}</p>`;
+  fillProfile();
 }
 
 /* ---------- settings ---------- */
@@ -1130,7 +1229,7 @@ if (dom.onlineBtn) {
   dom.onlineBtn.addEventListener("click", openOnline);
   dom.onlineClose.addEventListener("click", () => dom.onlineDialog.close());
   dom.onlineCreate.addEventListener("click", () => {
-    withServer((client) => client.create());
+    withServer((client) => client.create(settings.boardId));
   });
   dom.onlineJoinBtn.addEventListener("click", () => {
     const code = (dom.onlineJoin.value || "").trim().toUpperCase();
@@ -1188,6 +1287,19 @@ dom.rulesDialog.addEventListener("click", (event) => {
   if (event.target === dom.rulesDialog) dom.rulesDialog.close();
 });
 
+if (dom.profileBlock) {
+  dom.profileBlock.addEventListener("click", (event) => {
+    const face = event.target.closest("[data-face]");
+    if (!face) return;
+    saveProfileNow(profileStore.setFace(playerProfile, Number(face.dataset.face)));
+  });
+  dom.profileBlock.addEventListener("change", (event) => {
+    if (event.target.id === "profileName") {
+      saveProfileNow(profileStore.renameProfile(playerProfile, event.target.value));
+    }
+  });
+}
+
 dom.settingsBlock.addEventListener("click", (event) => {
   const btn = event.target.closest("[data-value]");
   if (!btn) return;
@@ -1195,6 +1307,13 @@ dom.settingsBlock.addEventListener("click", (event) => {
   const value = btn.dataset.value;
   if (group === "setClassic") {
     settings.classic = value === "classic";
+    saveSettings();
+    fillSettings();
+    newGame();
+    return;
+  }
+  if (group === "setBoard") {
+    settings.boardId = value === "10x10" ? "10x10" : "3x3";
     saveSettings();
     fillSettings();
     newGame();
