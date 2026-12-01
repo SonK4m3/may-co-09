@@ -6,7 +6,10 @@ services:
     name: mayco09
     runtime: node
     plan: free
-    buildCommand: ""
+    buildCommand: "npm install --omit=dev"
     startCommand: node server.mjs
     healthCheckPath: /healthz
     autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

@@ -43,6 +43,9 @@ Tính năng sau đó thêm vào bằng một module mới, không phải sửa f
 
 ## Chạy
 
+- Online cho bạn bè: làm theo [DEPLOY-RENDER.md](DEPLOY-RENDER.md) (Render free, ~3 phút).
+
+
 - Bản chạy: https://tic-tac-toe-powers.vercel.app
 - Mã nguồn: https://github.com/SonK4m3/may-co-09 - push lên nhánh `main` là Vercel tự build và deploy
 

@@ -241,7 +241,7 @@ function upgrade(req, socket) {
   ];
   socket.write(headers.join("\r\n"));
 
-  const conn = { id: `c${nextConn++}`, socket, buffer: Buffer.alloc(0), room: null, name: "", alive: true };
+  const conn = { id: `c${nextConn++}`, socket, buffer: Buffer.alloc(0), room: null, name: "", alive: true, lastPong: Date.now() };
   conns.set(conn.id, conn);
 
   socket.on("data", (chunk) => {
@@ -254,7 +254,10 @@ function upgrade(req, socket) {
         sendRaw(conn, 0xa, part.payload);
         continue;
       }
-      if (part.opcode === 0xa) continue;
+      if (part.opcode === 0xa) {
+        conn.lastPong = Date.now();
+        continue;
+      }
       if (part.opcode !== 0x1) continue;
       if (!part.fin) continue;
       try {
@@ -321,12 +324,37 @@ server.on("upgrade", (req, socket) => {
   upgrade(req, socket);
 });
 
+// A proxy in front of the app drops an idle socket, so both ends say something
+// every 25 seconds and a socket that has not answered for a minute is closed.
 setInterval(() => {
   const now = Date.now();
   for (const [code, room] of rooms) {
     if (idle(room, now, MAX_IDLE_MS)) rooms.delete(code);
   }
-}, 60 * 1000).unref();
+  for (const conn of conns.values()) {
+    if (now - conn.lastPong > 60000) {
+      conn.socket.destroy();
+      continue;
+    }
+    sendRaw(conn, 0x9, Buffer.from("hb"));
+  }
+}, 25 * 1000).unref();
+
+// Render sends SIGTERM on a restart: say goodbye instead of leaving browsers to
+// time out, and close the http server so the port frees at once.
+function shutdown() {
+  for (const conn of conns.values()) {
+    try {
+      conn.socket.destroy();
+    } catch {
+      // A dead socket needs no goodbye.
+    }
+  }
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 3000).unref();
+}
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 
 // Room messages are commands from a seat; the HTTP routes are read-only.
 server.on("listening", () => {

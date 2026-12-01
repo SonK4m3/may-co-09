@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "description": "MÁY CỜ 09 — tic tac toe where every pick can roll a hidden power",
   "scripts": {
-    "start": "node serve.mjs",
+    "start": "node server.mjs",
+    "serve": "node serve.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "wiring": "node tests/wiring.mjs"
   }
