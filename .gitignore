@@ -3,3 +3,5 @@ node_modules/
 serve.out.txt
 serve.err.txt
 *.log.vercel/
+
+.vercel
