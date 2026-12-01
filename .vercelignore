@@ -9,3 +9,7 @@ serve.mjs
 *.md
 package.json
 package-lock.jsontools/
+server.mjs
+server/
+render.yaml
+tests/online.probe.mjs
