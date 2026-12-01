@@ -1,0 +1,40 @@
+# seeded defect for match-ends
+# no end is ever declared, so a match runs past the paper limit
+# file: src/rules.js
+# command: C:\Users\Public\nodejs\node.exe --test verify/live.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  every sampled match ends within the paper limit (4.9544ms)
+FAIL  failing tests:
+FAIL  every sampled match ends within the paper limit (4.9544ms)
+
+✖ every sampled match ends within the paper limit (4.9544ms)
+✔ no roll fires on a board that already holds a line (0.1815ms)
+✔ a silenced side loses its roll exactly once (0.1231ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 95.1297
+
+✖ failing tests:
+
+test at verify\live.test.mjs:27:1
+✖ every sampled match ends within the paper limit (4.9544ms)
+  AssertionError [ERR_ASSERTION]: seed 29 has a legal move while it runs
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-match-ends/verify/live.test.mjs:34:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

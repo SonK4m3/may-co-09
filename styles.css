@@ -1804,3 +1804,23 @@ button:focus-visible {
 .receipt {
   will-change: transform;
 }
+/* ---------- very short landscape: the board shrinks instead of overlapping ---------- */
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .cell {
+    min-height: 0;
+  }
+  .board {
+    gap: 4px;
+  }
+  .bezel {
+    max-width: min(100%, max(164px, calc(100svh - 176px)));
+  }
+  .cell__num {
+    font-size: 12px;
+    opacity: 0.22;
+  }
+  .stage__bar {
+    min-height: 34px;
+  }
+}

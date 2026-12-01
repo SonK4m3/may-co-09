@@ -1,0 +1,34 @@
+ts	id	event	commit	hash	note	result
+2026-12-01T03:03:08Z	board-legal	add	2ded9f4	442861284c6d27f2	Every reachable game state has nine cells holding only empty, X or O, a turn on one of the two sides, skip and silence naming a real side or nobody, and a turn count inside the paper limit.	unchecked
+2026-12-01T03:03:15Z	win-from-board	add	2ded9f4	2161f1adf6af4d6c	A declared winner always has a full line of that side on the board, a draw never stands while a full line exists, and a live match never holds a line.	unchecked
+2026-12-01T03:03:15Z	turn-guards	add	2ded9f4	c3938ddd48a8af3a	A mark may only be placed while the match runs, on a cell that is empty, and a power may only resolve when the roll table can offer it on the board after that mark landed.	unchecked
+2026-12-01T03:03:15Z	turn-handover	add	2ded9f4	de5912a727bb85a4	A turn counts exactly one turn, and unless the match ends the turn passes to the other side, except when a skip was already held or a freeze fired on that turn.	unchecked
+2026-12-01T03:03:16Z	pure-transitions	add	2ded9f4	442861284c6d27f2	No rule function changes the state it is given; every step returns a new state.	unchecked
+2026-12-01T03:03:16Z	match-ends	add	2ded9f4	de5912a727bb85a4	From any live board every sampled match reaches an end within the paper limit of 12 turns, and a board that already holds a line never rolls a power.	unchecked
+2026-12-01T03:09:06Z	board-legal	run	2ded9f4	442861284c6d27f2	exit 0, 21.4 s	holds
+2026-12-01T03:09:28Z	win-from-board	run	2ded9f4	2161f1adf6af4d6c	exit 0, 19.7 s	holds
+2026-12-01T03:09:48Z	turn-guards	run	2ded9f4	c3938ddd48a8af3a	exit 0, 19.3 s	holds
+2026-12-01T03:10:07Z	turn-handover	run	2ded9f4	de5912a727bb85a4	exit 0, 18.9 s	holds
+2026-12-01T03:10:26Z	pure-transitions	run	2ded9f4	442861284c6d27f2	exit 0, 20.7 s	holds
+2026-12-01T03:10:47Z	match-ends	run	2ded9f4	de5912a727bb85a4	exit 0, 0.2 s	holds
+2026-12-01T03:11:43Z	match-ends	run	2ded9f4	de5912a727bb85a4	exit 0, 0.2 s	holds
+2026-12-01T03:26:57Z	mark-count	add	2ded9f4	c3938ddd48a8af3a	One turn adds the placed mark and a power adds or takes at most one more, so the number of marks on the board changes by 0, 1 or 2 in a turn and never more.	unchecked
+2026-12-01T03:26:57Z	tape-order	add	2ded9f4	de5912a727bb85a4	Every printed line names the side that just moved, names only a real tape kind and a real power, and the paper holds one power line for every power the match resolved.	unchecked
+2026-12-01T03:26:57Z	machine-strength	add	2ded9f4	c1845a49484b99a4	The hard machine does not lose a match to a player who picks at random, over 120 sampled matches with no powers.	unchecked
+2026-12-01T03:26:57Z	replay-seed	add	2ded9f4	9a9dc7d5b183bfdb	The same match code gives the same roll sequence and a different code gives a different one, and a bad or missing code is refused.	unchecked
+2026-12-01T03:27:03Z	board-legal	run	2ded9f4	442861284c6d27f2	exit 0, 22.5 s	holds
+2026-12-01T03:27:25Z	win-from-board	run	2ded9f4	2161f1adf6af4d6c	exit 0, 18 s	holds
+2026-12-01T03:27:43Z	turn-guards	run	2ded9f4	c3938ddd48a8af3a	exit 0, 19 s	holds
+2026-12-01T03:28:03Z	turn-handover	run	2ded9f4	de5912a727bb85a4	exit 0, 17.4 s	holds
+2026-12-01T03:28:20Z	pure-transitions	run	2ded9f4	442861284c6d27f2	exit 0, 18.4 s	holds
+2026-12-01T03:28:39Z	mark-count	run	2ded9f4	c3938ddd48a8af3a	exit 0, 20.8 s	holds
+2026-12-01T03:29:00Z	tape-order	run	2ded9f4	de5912a727bb85a4	exit 0, 0.3 s	holds
+2026-12-01T03:29:00Z	machine-strength	run	2ded9f4	c1845a49484b99a4	exit 0, 0.9 s	holds
+2026-12-01T03:29:01Z	replay-seed	run	2ded9f4	9a9dc7d5b183bfdb	exit 0, 0.9 s	holds
+2026-12-01T03:29:03Z	match-ends	run	2ded9f4	de5912a727bb85a4	exit 0, 0.3 s	holds
+2026-12-01T03:29:03Z	waived-serve-mjs	waive	2ded9f4		a twenty line static file server: no game rule lives here, and a broken one fails the browser wiring run immediately	waived
+2026-12-01T03:29:03Z	waived-src-copy-js	waive	2ded9f4		Vietnamese interface strings only: no state and no rule, the words are judged by reading the screens	waived
+2026-12-01T03:29:04Z	waived-src-features-js	waive	2ded9f4		two on/off flags: the only property is that both cuts leave a working app, and the cut test in the depth stage ran exactly that	waived
+2026-12-01T03:29:04Z	waived-src-icons-js	waive	2ded9f4		SVG art: no state and no rule, judged by looking at the screenshots	waived
+2026-12-01T03:29:04Z	waived-src-codex-js	waive	2ded9f4		a counter in localStorage with no rule to break; the notebook is exercised by .100x/tools/depthprobe3.mjs in the browser	waived
+2026-12-01T03:29:04Z	waived-src-ui-js	waive	2ded9f4		rendering and glue for the rules: the rules themselves are covered by the ledger rows, and the wiring is covered by tests/wiring.mjs	waived

@@ -1,0 +1,22 @@
+# seeded defect for pure-transitions
+# placing a mark mutates the state it was given
+# file: src/rules.js
+# command: C:\Users\Public\nodejs\node.exe verify/check.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+
+Model board rules of MÁY CỜ 09. 10 states, 9 transitions, deepest path 1.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes the dice are left out: the model plays every power the table could legally offer, not the one it would roll
+  assumes the roll on a board that already holds a line is covered by a sampled test, not by this model
+  assumes one board at a time, with no concurrent callers
+  assumes every step that stays possible is eventually taken (strong fairness)
+  assumes the search is capped at 20000 states and 5 transitions deep, so a pass is bounded, not exhaustive
+pass  inv:legal-board. 10 states checked, exhaustive
+FAIL  inv:win-from-board. a line stands on the board but the match is still running (and 1 more). Steps: turn({"cell":0,"power":null}).
+pass  guard:turn. 630 enabled and refused cases agree with the implementation, exhaustive
+pass  post:turn. 9 transitions checked, exhaustive
+FAIL  pure. turn({"cell":0,"power":null}) changed the state it was given. Return a new state and leave the old one alone (and 8 more). Steps: turn({"cell":0,"power":null}).
+FAIL  deadlock. no step is possible and the model does not call this a stopping point (and 1 more). Steps: turn({"cell":0,"power":null}).
+pass  coverage. every step was possible somewhere, 1 of 1

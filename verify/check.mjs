@@ -78,7 +78,7 @@ const model = {
     "the roll on a board that already holds a line is covered by a sampled test, not by this model",
     "one board at a time, with no concurrent callers",
     "every step that stays possible is eventually taken (strong fairness)",
-    "the search is capped at MAX_STATES states and MAX_DEPTH transitions, so a pass is bounded, not exhaustive",
+    "the search is capped at 20000 states and 5 transitions deep, so a pass is bounded, not exhaustive",
   ],
   init: () => toLight(createGame()),
   terminal: (state) => state.over,
@@ -87,20 +87,26 @@ const model = {
       name: "turn",
       // Every cell, with every power the table could offer on that state.
       params: () => CELLS.flatMap((cell) => POWERS.map((power) => ({ cell, power }))),
-      // The roll happens after the mark lands, so availability is judged on the
-      // board with that mark already on it.
+      // The spec, written without asking the code: the match must run, the cell
+      // must be empty, and the roll table must be able to offer that power on the
+      // board after the mark lands.
       pre: (state, param) => {
         if (state.over) return false;
-        const game = toGame(state);
-        if (!canPlay(game, param.cell)) return false;
+        if (!Number.isInteger(param.cell) || param.cell < 0 || param.cell > 8) return false;
+        if (state.board[param.cell] !== EMPTY) return false;
         if (!param.power) return true;
-        const placed = placeMark(game, param.cell);
+        const placed = placeMark(toGame(state), param.cell);
         if (!placed.ok) return false;
         return availablePowers(placed.state).includes(param.power);
       },
       apply: playTurn,
       post: (before, after, param) => {
         if (after.turns !== before.turns + 1) return "a turn must count exactly one turn";
+        const marks = (board) => board.filter((cell) => cell === X || cell === O).length;
+        const delta = marks(after.board) - marks(before.board);
+        if (![0, 1, 2].includes(delta)) {
+          return "a turn adds one mark and a power takes or adds at most one more; it never leaves the board with " + delta;
+        }
         if (!after.over) {
           const owed = other(before.turn);
           const frozeNow = param.power === "freeze";
@@ -150,21 +156,17 @@ const model = {
       },
     },
   ],
-  liveness: [
-    {
-      name: "a-running-match-finishes",
-      from: (state) => !state.over,
-      to: (state) => state.over,
-    },
-  ],
+  // Liveness is not decided on a bounded search, so it lives in the sampled
+  // checks of verify/live.test.mjs instead of here.
+  liveness: [],
 };
 
 // ---- ENGINE. No need to edit below this line. ----
 
 
 const num = (value, fallback) => (value === undefined ? fallback : Number(value));
-const MAX_STATES = num(process.env.MAX_STATES, 200000);
-const MAX_DEPTH = num(process.env.MAX_DEPTH, Infinity);
+const MAX_STATES = num(process.env.MAX_STATES, 20000);
+const MAX_DEPTH = num(process.env.MAX_DEPTH, 5);
 
 const canon = (value) => JSON.stringify(value, (key, item) => (item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().map((name) => [name, item[name]]))

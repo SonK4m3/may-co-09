@@ -1,0 +1,41 @@
+# seeded defect for tape-order
+# the paper credits the power to the other side
+# file: src/rules.js
+# command: C:\Users\Public\nodejs\node.exe --test verify/tape.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+FAIL  failing tests:
+FAIL  every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+
+✖ every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.3643
+
+✖ failing tests:
+
+test at verify\tape.test.mjs:21:1
+✖ every tape line names the side that caused it and the paper matches the powers (2.4097ms)
+  AssertionError [ERR_ASSERTION]: seed 1: a power line was credited to the other side
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-tape-order/verify/tape.test.mjs:35:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
