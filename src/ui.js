@@ -144,7 +144,7 @@ const store = {
   write: (key, value) => writeJson(raw, key, value),
 };
 
-let settings = loadSettings(store);
+let settings = loadSettings(raw);
 
 // The theme is applied before the first paint, so nothing flashes.
 applyTheme(document, settings);
@@ -1235,7 +1235,7 @@ function paintSwitches() {
 }
 
 function saveSettings() {
-  persistSettings(store, { ...settings, mode, level });
+  persistSettings(raw, { ...settings, mode, level });
 }
 
 /* ---------- events ---------- */
