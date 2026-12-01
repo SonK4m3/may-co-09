@@ -1,0 +1,60 @@
+# seeded defect for effects-plan
+# the placement plans nothing, so the chosen cell never presses
+# file: src/effects.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/effects.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  a placement plans one press on the chosen cell (0.911ms)
+FAIL  reduced motion keeps the state change and drops the time (0.1406ms)
+FAIL  failing tests:
+FAIL  a placement plans one press on the chosen cell (0.911ms)
+FAIL  reduced motion keeps the state change and drops the time (0.1406ms)
+
+✖ a placement plans one press on the chosen cell (0.911ms)
+✔ an invalid placement plans nothing (0.4839ms)
+✖ reduced motion keeps the state change and drops the time (0.1406ms)
+✔ a power acts on every cell it touched, staggered in order (0.0862ms)
+✔ a plan that touches no cell is empty (0.0751ms)
+✔ the effect class names are stable and sanitised (0.1401ms)
+✔ the plan duration covers the last beat (0.1042ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.4613
+
+✖ failing tests:
+
+test at tests\effects.test.mjs:7:1
+✖ a placement plans one press on the chosen cell (0.911ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-effects-plan/tests/effects.test.mjs:9:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\effects.test.mjs:22:1
+✖ reduced motion keeps the state change and drops the time (0.1406ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'ms')
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-effects-plan/tests/effects.test.mjs:25:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

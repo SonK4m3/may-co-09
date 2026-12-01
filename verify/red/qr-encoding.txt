@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  the timing lines alternate and the dark module is set (2.6071ms)
-FAIL  the format bits are the spec values for every mask (0.7057ms)
+FAIL  the timing lines alternate and the dark module is set (2.0993ms)
+FAIL  the format bits are the spec values for every mask (0.6333ms)
 FAIL  failing tests:
-FAIL  the timing lines alternate and the dark module is set (2.6071ms)
-FAIL  the format bits are the spec values for every mask (0.7057ms)
+FAIL  the timing lines alternate and the dark module is set (2.0993ms)
+FAIL  the format bits are the spec values for every mask (0.6333ms)
 
-✔ the grid is square, sized by version, and carries its three finders (11.2735ms)
-✖ the timing lines alternate and the dark module is set (2.6071ms)
-✔ a quiet zone is left around the code when painted (1.7642ms)
-✔ the encoder picks the smallest version that holds the text (0.4338ms)
-✔ the same text always gives the same code, and different text does not (11.7941ms)
-✔ a longer invite grows the grid but stays inside 10 versions (7.6345ms)
-✖ the format bits are the spec values for every mask (0.7057ms)
+✔ the grid is square, sized by version, and carries its three finders (8.8043ms)
+✖ the timing lines alternate and the dark module is set (2.0993ms)
+✔ a quiet zone is left around the code when painted (1.6563ms)
+✔ the encoder picks the smallest version that holds the text (0.3996ms)
+✔ the same text always gives the same code, and different text does not (9.7458ms)
+✔ a longer invite grows the grid but stays inside 10 versions (7.7909ms)
+✖ the format bits are the spec values for every mask (0.6333ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 5
@@ -25,12 +25,12 @@ FAIL  the format bits are the spec values for every mask (0.7057ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 169.0347
+ℹ duration_ms 141.3086
 
 ✖ failing tests:
 
 test at tests\qr.test.mjs:35:1
-✖ the timing lines alternate and the dark module is set (2.6071ms)
+✖ the timing lines alternate and the dark module is set (2.0993ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   0 !== 1
@@ -51,7 +51,7 @@ test at tests\qr.test.mjs:35:1
   }
 
 test at tests\qr.test.mjs:78:1
-✖ the format bits are the spec values for every mask (0.7057ms)
+✖ the format bits are the spec values for every mask (0.6333ms)
   AssertionError [ERR_ASSERTION]: mask 0
   
   21540 !== 21522

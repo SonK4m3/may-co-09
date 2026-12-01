@@ -451,6 +451,11 @@ async function openOnline() {
 }
 
 /* ---------- state ---------- */
+// A dev hook for screenshots: ?board=10x10 opens the big board without a click.
+{
+  const asked = new URLSearchParams(location.search).get("board");
+  if (asked === "10x10" || asked === "3x3") settings.boardId = asked;
+}
 let game = createGame({ classic: settings.classic, boardId: settings.boardId });
 let mode = settings.mode;
 let level = settings.level;

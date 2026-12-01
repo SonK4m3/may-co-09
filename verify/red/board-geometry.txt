@@ -1,0 +1,110 @@
+# seeded defect for board-geometry
+# the big board claims a twelve turn paper limit, so the rules and the module disagree
+# file: src/board.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/board.test.mjs tests/board-rules.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  a 10x10 game starts with a hundred cells and the big rules (1.018ms)
+FAIL  each board carries its id, size, win length and paper limit (1.7955ms)
+FAIL  cell counts, win lengths and paper limits are the board numbers (0.3032ms)
+FAIL  failing tests:
+FAIL  a 10x10 game starts with a hundred cells and the big rules (1.018ms)
+FAIL  each board carries its id, size, win length and paper limit (1.7955ms)
+FAIL  cell counts, win lengths and paper limits are the board numbers (0.3032ms)
+
+✖ a 10x10 game starts with a hundred cells and the big rules (1.018ms)
+✔ the 3x3 game keeps its old numbers (0.1294ms)
+✔ four in a row wins on the big board and three does not (0.2511ms)
+✔ a 10x10 match ends inside the paper limit (8.3499ms)
+✔ the machine plays a legal move on the big board quickly (3.0605ms)
+✔ the machine takes an immediate win on the big board (0.2068ms)
+✔ the board module and the rules agree on every size (0.1106ms)
+✖ each board carries its id, size, win length and paper limit (1.7955ms)
+✔ the default board names a real board (0.1412ms)
+✔ boardOf returns the canonical object and throws on nonsense (0.3949ms)
+✔ isBoardId accepts only the two real ids (0.0938ms)
+✔ 3x3 exposes the eight classic lines in the historic order (0.2191ms)
+✔ 10x10 lines match an independent brute-force enumeration (3.485ms)
+✔ every cell on both boards lies in at least one winning line (0.4981ms)
+✔ linesThrough returns exactly the winning lines that contain the cell (0.8691ms)
+✖ cell counts, win lengths and paper limits are the board numbers (0.3032ms)
+✔ rowCol maps a cell index to its row and column (0.4156ms)
+✔ winning lines are memoised per board id and read-only (0.1522ms)
+✔ board helpers reject a raw id instead of guessing a board (0.2139ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 16
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.5399
+
+✖ failing tests:
+
+test at tests\board-rules.test.mjs:19:1
+✖ a 10x10 game starts with a hundred cells and the big rules (1.018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  12 !== 40
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-board-geometry/tests/board-rules.test.mjs:24:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 12,
+    expected: 40,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\board.test.mjs:67:1
+✖ each board carries its id, size, win length and paper limit (1.7955ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      id: '10x10',
+  +   paperTurns: 12,
+  -   paperTurns: 40,
+      size: 10,
+      win: 4
+    }
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-board-geometry/tests/board.test.mjs:69:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: '10x10', size: 10, win: 4, paperTurns: 12 },
+    expected: { id: '10x10', size: 10, win: 4, paperTurns: 40 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\board.test.mjs:208:1
+✖ cell counts, win lengths and paper limits are the board numbers (0.3032ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  12 !== 40
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-board-geometry/tests/board.test.mjs:214:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 12,
+    expected: 40,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

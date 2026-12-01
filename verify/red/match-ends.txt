@@ -5,13 +5,13 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  every sampled match ends within the paper limit (12.3125ms)
+FAIL  every sampled match ends within the paper limit (4.168ms)
 FAIL  failing tests:
-FAIL  every sampled match ends within the paper limit (12.3125ms)
+FAIL  every sampled match ends within the paper limit (4.168ms)
 
-✖ every sampled match ends within the paper limit (12.3125ms)
-✔ no roll fires on a board that already holds a line (0.6492ms)
-✔ a silenced side loses its roll exactly once (0.4812ms)
+✖ every sampled match ends within the paper limit (4.168ms)
+✔ no roll fires on a board that already holds a line (0.1324ms)
+✔ a silenced side loses its roll exactly once (0.1116ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 2
@@ -19,13 +19,13 @@ FAIL  every sampled match ends within the paper limit (12.3125ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 199.0652
+ℹ duration_ms 108.4735
 
 ✖ failing tests:
 
 test at verify\live.test.mjs:27:1
-✖ every sampled match ends within the paper limit (12.3125ms)
-  AssertionError [ERR_ASSERTION]: seed 16 has a legal move while it runs
+✖ every sampled match ends within the paper limit (4.168ms)
+  AssertionError [ERR_ASSERTION]: seed 18 has a legal move while it runs
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-match-ends/verify/live.test.mjs:34:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)

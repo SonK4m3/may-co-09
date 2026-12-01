@@ -5,15 +5,15 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a classic match never rolls a power, over 300 seeded matches (7.3331ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (0.8641ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (1.7977ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3025ms)
 FAIL  failing tests:
-FAIL  a classic match never rolls a power, over 300 seeded matches (7.3331ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (0.8641ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (1.7977ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3025ms)
 
-✖ a classic match never rolls a power, over 300 seeded matches (7.3331ms)
-✔ the classic switch is not vacuous: a powered match does roll (11.3579ms)
-✖ a roll asked of a classic state answers classic and changes nothing (0.8641ms)
+✖ a classic match never rolls a power, over 300 seeded matches (1.7977ms)
+✔ the classic switch is not vacuous: a powered match does roll (5.8071ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.3025ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 1
@@ -21,15 +21,15 @@ FAIL  a roll asked of a classic state answers classic and changes nothing (0.864
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 165.2036
+ℹ duration_ms 121.1338
 
 ✖ failing tests:
 
 test at verify\classic.test.mjs:18:1
-✖ a classic match never rolls a power, over 300 seeded matches (7.3331ms)
+✖ a classic match never rolls a power, over 300 seeded matches (1.7977ms)
   AssertionError [ERR_ASSERTION]: seed 1 rolled a power in classic mode
   
-  9 !== 0
+  3 !== 0
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-classic-mode/verify/classic.test.mjs:28:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -38,14 +38,14 @@ test at verify\classic.test.mjs:18:1
       at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: 9,
+    actual: 3,
     expected: 0,
     operator: 'strictEqual',
     diff: 'simple'
   }
 
 test at verify\classic.test.mjs:50:1
-✖ a roll asked of a classic state answers classic and changes nothing (0.8641ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.3025ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   'twin' !== null

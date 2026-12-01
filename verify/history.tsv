@@ -219,3 +219,8 @@ ts	id	event	commit	hash	note	result
 2026-12-01T09:51:36Z	room-authority	run	ab311d2	4ca97e8f737fe578	exit 0, 2.8 s	holds
 2026-12-01T09:52:29Z	room-authority	sync	ab311d2	4ca97e8f737fe578	the row runs the three room test files together and the last run is green	holds
 2026-12-01T09:52:30Z	room-authority	run	ab311d2	4ca97e8f737fe578	exit 0, 2.8 s	holds
+2026-12-01T11:02:04Z	board-geometry	add	006f3c6	08b0580f8bce542b	One board module owns the size, the win length and the paper limit for 3x3 and 10x10, and every line it reports is a real run of the configured length.	unchecked
+2026-12-01T11:02:04Z	powers-catalogue	add	006f3c6	37541ae848399437	Twenty powers sit in two families, their weights sum to 100, and every one reads the board by its size.	unchecked
+2026-12-01T11:02:04Z	profile-record	add	006f3c6	c60d86ad21824502	A finished match is recorded once in the local profile, with the board, the outcome and the powers seen, and never mutates the old record.	unchecked
+2026-12-01T11:02:05Z	effects-plan	add	006f3c6	738eb8efaf9968b6	A turn plans a press on the chosen cell and one acted beat per touched cell, and reduced motion keeps the state change with no time.	unchecked
+2026-12-01T11:02:05Z	waived-tools-balance-mjs	waive	006f3c6		a measurement tool: it plays seeded matches and prints a balance report, with no game rule of its own	waived

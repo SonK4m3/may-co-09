@@ -1,0 +1,49 @@
+# seeded defect for powers-catalogue
+# a weight drifts, so the table no longer sums to one hundred
+# file: src/powers/catalog.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/powers-v5.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  the catalogue has twenty powers, two families and weights summing to 100 (0.9868ms)
+FAIL  failing tests:
+FAIL  the catalogue has twenty powers, two families and weights summing to 100 (0.9868ms)
+
+✖ the catalogue has twenty powers, two families and weights summing to 100 (0.9868ms)
+✔ a power whose condition cannot hold is never offered (0.3138ms)
+✔ the same rand sequence picks the same power (0.584ms)
+✔ every cast power does one bounded thing on a board that meets its needs (1.4418ms)
+✔ every bank power banks charges and pays exactly at the threshold (0.449ms)
+✔ a meter never goes negative and keeps a remainder (0.1391ms)
+✔ the effects read the board size: a 10x10 board works and nothing indexes past it (4.6954ms)
+✔ a dud changes nothing and says so (0.1543ms)
+✔ the engine and the rules agree that a power exists for a placed state (0.1428ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.3792
+
+✖ failing tests:
+
+test at tests\powers-v5.test.mjs:28:1
+✖ the catalogue has twenty powers, two families and weights summing to 100 (0.9868ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  99 !== 100
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-powers-catalogue/tests/powers-v5.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 99,
+    expected: 100,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -15,7 +15,7 @@ Exhaustive. Every reachable state was visited, so a pass is a proof for this mod
   assumes the search is capped at 20000 states and 5 transitions deep, so a pass is bounded, not exhaustive
 pass  inv:legal-board. 10 states checked, exhaustive
 FAIL  inv:win-from-board. a line stands on the board but the match is still running (and 1 more). Steps: turn({"cell":0,"power":null}).
-pass  guard:turn. 810 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:turn. 1890 enabled and refused cases agree with the implementation, exhaustive
 pass  post:turn. 9 transitions checked, exhaustive
 FAIL  pure. turn({"cell":0,"power":null}) changed the state it was given. Return a new state and leave the old one alone (and 8 more). Steps: turn({"cell":0,"power":null}).
 FAIL  deadlock. no step is possible and the model does not call this a stopping point (and 1 more). Steps: turn({"cell":0,"power":null}).
