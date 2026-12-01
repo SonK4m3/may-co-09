@@ -116,6 +116,8 @@ export const SEED = {
   failed: "KHÔNG CHÉP ĐƯỢC",
   today: "VÁN HÔM NAY",
   hint: "Cùng một mã thì hai máy ra cùng một dãy quyền năng.",
+  chip: (code) => `VÁN HÔM NAY · ${code}`,
+  chipTitle: "Chơi đúng ván của hôm nay",
 };
 
 export const RULES = {

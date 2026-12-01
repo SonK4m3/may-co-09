@@ -656,6 +656,33 @@ button:focus-visible {
   opacity: 0.8;
 }
 
+/* The waiting strip carries one coupon: today's match, with its code. */
+.tape__today {
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 7px auto 0;
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.tape__today:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tape__today:active {
+  transform: translateY(1px);
+}
+
 .strip {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -1876,5 +1903,34 @@ button:focus-visible {
   }
   .tape.is-empty .tape__empty-l {
     display: none;
+  }
+}
+/* ---------- the daily coupon survives the shortest screens ---------- */
+
+@media (max-height: 700px) {
+  .tape.is-empty .tape__empty-k,
+  .tape.is-empty .tape__empty-l {
+    display: none;
+  }
+  .tape.is-empty {
+    padding: 7px 10px 12px;
+  }
+}
+
+@media (max-height: 600px) and (orientation: portrait) {
+  .tape__empty {
+    display: flex;
+  }
+  .tape.is-empty {
+    min-height: 0;
+    max-height: none;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .bezel {
+    max-width: min(100%, calc(100svh - 400px));
+  }
+  .tape.is-empty {
+    padding: 4px 8px 8px;
   }
 }

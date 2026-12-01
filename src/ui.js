@@ -228,8 +228,12 @@ function paintTally() {
 function emptyTapeEl() {
   const wrap = document.createElement("div");
   wrap.className = "tape__empty";
-  wrap.innerHTML =
-    '<span class="tape__empty-k">CHƯA IN GÌ</span><span class="tape__empty-l">Bấm một ô để máy gieo.</span>';
+  const daily = hasSeed
+    ? `<button type="button" class="tape__today" data-daily="1" title="${SEED.chipTitle}">${SEED.chip(
+        labelForSeed(todaySeed())
+      )}</button>`
+    : "";
+  wrap.innerHTML = `<span class="tape__empty-k">CHƯA IN GÌ</span><span class="tape__empty-l">Bấm một ô để máy gieo.</span>${daily}`;
   return wrap;
 }
 
@@ -680,6 +684,12 @@ dom.tallyReset.addEventListener("click", () => {
   tally = { win: 0, loss: 0, draw: 0 };
   store.write("mayco09.tally", tally);
   paintTally();
+});
+
+dom.tape.addEventListener("click", (event) => {
+  if (!event.target.closest(".tape__today") || !hasSeed) return;
+  if (busy) return;
+  beginMatch(todaySeed());
 });
 
 dom.rulesBtn.addEventListener("click", () => {

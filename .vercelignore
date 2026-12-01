@@ -8,4 +8,4 @@ serve.err.txt
 serve.mjs
 *.md
 package.json
-package-lock.json
+package-lock.jsontools/

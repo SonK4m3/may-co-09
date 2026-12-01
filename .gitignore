@@ -5,3 +5,5 @@ serve.err.txt
 *.log.vercel/
 
 .vercel
+serve-lead.out.txt
+serve-lead.err.txt

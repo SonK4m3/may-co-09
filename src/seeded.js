@@ -15,12 +15,12 @@ export function randomSeed(rand = Math.random) {
   return 100000 + Math.floor(rand() * 900000);
 }
 
-// The code in the address bar, if it is a sane six digit number.
+// The code in the address bar: six digits for a random match, eight for a day.
 export function seedFromSearch(search) {
   const raw = new URLSearchParams(search).get("seed");
   if (raw === null || raw.trim() === "") return null;
   const value = Number(raw);
-  if (!Number.isInteger(value) || value < 0 || value > 999999) return null;
+  if (!Number.isInteger(value) || value < 0 || value > 99999999) return null;
   return value;
 }
 

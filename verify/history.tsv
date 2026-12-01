@@ -58,3 +58,6 @@ ts	id	event	commit	hash	note	result
 2026-12-01T03:37:40Z	machine-strength	run	62717d2	c1845a49484b99a4	exit 0, 1.1 s	holds
 2026-12-01T03:37:41Z	replay-seed	run	62717d2	9a9dc7d5b183bfdb	exit 0, 1 s	holds
 2026-12-01T03:37:42Z	match-ends	run	62717d2	00251442ffe7f773	exit 0, 0.3 s	holds
+2026-12-01T05:34:47Z	replay-seed	run	b1dc88c	28725b6188dbbab7	exit 0, 1.9 s	holds
+2026-12-01T05:34:49Z	replay-seed	sync	b1dc88c	28725b6188dbbab7	review of the daily code: seedFromSearch now accepts an eight digit day, which is what the VÁN HÔM NAY coupon writes into the address bar	holds
+2026-12-01T05:34:49Z	replay-seed	run	b1dc88c	28725b6188dbbab7	exit 0, 1.4 s	holds
