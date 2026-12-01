@@ -13,8 +13,9 @@ export function other(side) {
   return side === X ? O : X;
 }
 
-export function createGame() {
+export function createGame(options = {}) {
   return {
+    classic: Boolean(options.classic),
     board: new Array(9).fill(EMPTY),
     turn: X,
     lastCell: null,
@@ -25,6 +26,7 @@ export function createGame() {
     silenced: null, // side whose next roll is cancelled
     turns: 0, // completed turns, capped by MAX_TURNS
     roll: null, // the power rolled on the current turn, if any
+    hint: null, // the cell the NHÌN power points at, for this turn only
     tape: [], // newest last: {kind, side, power, outcome, effect, target}
     powers: [], // every power that fired this match: {side, power, outcome}
     lastEvent: null,
@@ -76,6 +78,9 @@ export function rollFor(state, rand = Math.random) {
       reason: "won",
     };
   }
+  if (state.classic) {
+    return { state: { ...state, roll: null }, power: null, reason: "classic" };
+  }
   if (state.silenced === state.turn) {
     const next = pushTape({ ...state, silenced: null }, { kind: "silenced", cell: state.lastCell });
     return { state: next, power: null, reason: "silenced" };
@@ -99,6 +104,7 @@ export function applyPower(state, power) {
   const next = {
     ...state,
     board: result.board,
+    hint: result.hint ?? null,
     skip: result.skip,
     silenced: result.silenced,
     roll: null,
@@ -109,6 +115,8 @@ export function applyPower(state, power) {
       kind: "power",
       power,
       outcome: result.outcome,
+      hint: result.hint ?? null,
+      targets: result.targets ?? null,
       cell: state.lastCell,
       target: result.target ?? null,
       from: result.from ?? null,

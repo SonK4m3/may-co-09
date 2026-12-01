@@ -1,4 +1,4 @@
-// The six hidden powers. Pure functions of the game state: a power takes the
+// The eight hidden powers. Pure functions of the game state: a power takes the
 // board it lands on and gives back the board after its effect, plus the cells
 // it touched so the screen can animate exactly those cells.
 //
@@ -6,21 +6,32 @@
 
 import { EMPTY, X, O, emptyCells, boardScore, scoreWith } from "./score.js";
 
-// Chance that one pick rolls a power at all. Tuned by ask 10, one place only.
+// Chance that one pick rolls a power at all. Tuned by the density test.
 export const POWER_CHANCE = 0.6;
 
-// Relative weights inside a hit. Bomb is the most common because it is the
-// easiest to read from the board alone.
+// Relative weights inside a hit. Bomb is still the most common because it is
+// the easiest to read from the board alone; the two new ones sit at the rare end.
 export const POWER_WEIGHTS = {
-  bomb: 28,
-  steal: 18,
-  twin: 18,
-  swap: 14,
-  freeze: 12,
-  silence: 10,
+  bomb: 22,
+  steal: 14,
+  twin: 14,
+  freeze: 11,
+  swap: 10,
+  silence: 9,
+  peek: 10,
+  blast: 10,
 };
 
-export const POWER_ORDER = ["bomb", "steal", "twin", "freeze", "swap", "silence"];
+export const POWER_ORDER = [
+  "bomb",
+  "steal",
+  "twin",
+  "freeze",
+  "swap",
+  "silence",
+  "peek",
+  "blast",
+];
 
 export function other(side) {
   return side === X ? O : X;
@@ -33,8 +44,8 @@ function marksOf(board, side) {
 }
 
 // A power that has nothing to act on is never rolled, so a hit always does
-// something. Steal and bomb need a mark to take, twin needs a free cell, and
-// swap needs one mark on each side.
+// something. Steal and bomb need a mark to take, twin and peek need a free
+// cell, swap needs one mark on each side, and blast needs two rival marks.
 export function availablePowers(state) {
   const side = state.turn;
   const rivalMarks = marksOf(state.board, other(side)).length;
@@ -42,8 +53,9 @@ export function availablePowers(state) {
   const free = emptyCells(state.board).length;
   return POWER_ORDER.filter((key) => {
     if (key === "bomb" || key === "steal") return rivalMarks > 0;
-    if (key === "twin") return free > 0;
+    if (key === "twin" || key === "peek") return free > 0;
     if (key === "swap") return ownMarks > 0 && rivalMarks > 0;
+    if (key === "blast") return rivalMarks > 1;
     return true;
   });
 }
@@ -65,12 +77,13 @@ export function pickPower(state, rand = Math.random) {
 // The opponent mark worth removing (bomb) or taking (steal), as the index that
 // most improves the mover's score. Ties go to the lowest index so the same
 // board always makes the same choice.
-function bestOpponentTarget(board, side, mode) {
+function bestOpponentTarget(board, side, mode, skip = []) {
   const rival = other(side);
   const now = boardScore(board, side);
   let best = null;
   let bestDelta = -Infinity;
   for (const index of marksOf(board, rival)) {
+    if (skip.includes(index)) continue;
     const put = mode === "steal" ? side : EMPTY;
     const delta = scoreWith(board, side, [[index, put]]) - now;
     if (delta > bestDelta) {
@@ -138,6 +151,30 @@ export function resolvePower(state, power) {
     return { ...base, board, target, cells: [{ index: target, action: "clear" }], power };
   }
 
+  if (power === "blast") {
+    const first = bestOpponentTarget(state.board, side, "bomb");
+    if (first === null) return { ...base, outcome: "dud", power };
+    const afterFirst = board.slice();
+    afterFirst[first] = EMPTY;
+    const second = bestOpponentTarget(afterFirst, side, "bomb");
+    if (second === null) {
+      board[first] = EMPTY;
+      return { ...base, board, targets: [first], cells: [{ index: first, action: "clear" }], power };
+    }
+    board[first] = EMPTY;
+    board[second] = EMPTY;
+    return {
+      ...base,
+      board,
+      targets: [first, second],
+      cells: [
+        { index: first, action: "clear" },
+        { index: second, action: "clear" },
+      ],
+      power,
+    };
+  }
+
   if (power === "steal") {
     const target = bestOpponentTarget(state.board, side, "steal");
     if (target === null) return { ...base, outcome: "dud", power };
@@ -158,6 +195,14 @@ export function resolvePower(state, power) {
 
   if (power === "silence") {
     return { ...base, silenced: rival, cells: [], power };
+  }
+
+  if (power === "peek") {
+    // A hint, not a board change: the best empty cell for the mover by the same
+    // scoring the rest of the rules use, so it is honest at every difficulty.
+    const hint = bestEmptyCell(state.board, side);
+    if (hint === null) return { ...base, outcome: "dud", power };
+    return { ...base, hint, cells: [{ index: hint, action: "hint" }], power };
   }
 
   if (power === "swap") {

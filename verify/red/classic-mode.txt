@@ -1,0 +1,66 @@
+# seeded defect for classic-mode
+# the classic switch is ignored, so a match with it on rolls powers anyway
+# file: src/rules.js
+# command: C:\Users\Public\nodejs\node.exe --test verify/classic.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  a classic match never rolls a power, over 300 seeded matches (4.1173ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3895ms)
+FAIL  failing tests:
+FAIL  a classic match never rolls a power, over 300 seeded matches (4.1173ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3895ms)
+
+✖ a classic match never rolls a power, over 300 seeded matches (4.1173ms)
+✔ the classic switch is not vacuous: a powered match does roll (8.7019ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.3895ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.3913
+
+✖ failing tests:
+
+test at verify\classic.test.mjs:18:1
+✖ a classic match never rolls a power, over 300 seeded matches (4.1173ms)
+  AssertionError [ERR_ASSERTION]: seed 1 rolled a power in classic mode
+  
+  9 !== 0
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-classic-mode/verify/classic.test.mjs:28:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 9,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at verify\classic.test.mjs:50:1
+✖ a roll asked of a classic state answers classic and changes nothing (0.3895ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'twin' !== null
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-classic-mode/verify/classic.test.mjs:53:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'twin',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

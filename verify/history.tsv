@@ -61,3 +61,39 @@ ts	id	event	commit	hash	note	result
 2026-12-01T05:34:47Z	replay-seed	run	b1dc88c	28725b6188dbbab7	exit 0, 1.9 s	holds
 2026-12-01T05:34:49Z	replay-seed	sync	b1dc88c	28725b6188dbbab7	review of the daily code: seedFromSearch now accepts an eight digit day, which is what the VÁN HÔM NAY coupon writes into the address bar	holds
 2026-12-01T05:34:49Z	replay-seed	run	b1dc88c	28725b6188dbbab7	exit 0, 1.4 s	holds
+2026-12-01T06:50:03Z	mark-count	amend	f88b078	c6ef87dc81b55162	was {"property":"One turn adds the placed mark and a power adds or takes at most one more, so the number of marks on the board changes by 0, 1 or 2 in a turn and never more.","covers":"src/rules.js,src/powers.js","command":"node verify/check.mjs","level":"bounded"} evidence: V2 added NỔ KÉP, which takes two marks in one turn, so a turn can now shrink the board by one	unchecked
+2026-12-01T06:50:04Z	classic-mode	add	f88b078	f8edf7f14236fcd3	With classic mode on, no roll fires and the paper holds no power lines for the whole match, over 300 seeded matches, while a powered match still rolls.	unchecked
+2026-12-01T06:53:05Z	machine-strength	sync	f88b078	c1845a49484b99a4	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:53:05Z	replay-seed	sync	f88b078	28725b6188dbbab7	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:53:06Z	board-legal	run	f88b078	ae778883f2e7a362	exit 0, 37.5 s	holds
+2026-12-01T06:53:44Z	win-from-board	run	f88b078	08dc59f14db2706c	exit 0, 33.5 s	holds
+2026-12-01T06:54:18Z	turn-guards	run	f88b078	c6ef87dc81b55162	exit 0, 27.7 s	holds
+2026-12-01T06:54:45Z	turn-handover	run	f88b078	f8edf7f14236fcd3	exit 0, 29.8 s	holds
+2026-12-01T06:55:15Z	pure-transitions	run	f88b078	ae778883f2e7a362	exit 0, 28.3 s	holds
+2026-12-01T06:55:44Z	mark-count	run	f88b078	c6ef87dc81b55162	exit 0, 44.8 s	holds
+2026-12-01T06:56:29Z	tape-order	run	f88b078	f8edf7f14236fcd3	exit 0, 0.2 s	holds
+2026-12-01T06:56:29Z	machine-strength	run	f88b078	c1845a49484b99a4	exit 0, 1 s	holds
+2026-12-01T06:56:30Z	replay-seed	run	f88b078	28725b6188dbbab7	exit 0, 1 s	holds
+2026-12-01T06:56:32Z	match-ends	run	f88b078	f8edf7f14236fcd3	exit 0, 0.3 s	holds
+2026-12-01T06:56:32Z	classic-mode	run	f88b078	f8edf7f14236fcd3	exit 0, 0.3 s	holds
+2026-12-01T06:56:39Z	board-legal	run	f88b078	ae778883f2e7a362	exit 0, 29 s	holds
+2026-12-01T06:57:08Z	board-legal	sync	f88b078	ae778883f2e7a362	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:57:08Z	win-from-board	run	f88b078	08dc59f14db2706c	exit 0, 29.8 s	holds
+2026-12-01T06:57:38Z	win-from-board	sync	f88b078	08dc59f14db2706c	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:57:39Z	turn-guards	run	f88b078	c6ef87dc81b55162	exit 0, 47.6 s	holds
+2026-12-01T06:58:27Z	turn-guards	sync	f88b078	c6ef87dc81b55162	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:58:28Z	turn-handover	run	f88b078	f8edf7f14236fcd3	exit 0, 42.5 s	holds
+2026-12-01T06:59:10Z	turn-handover	sync	f88b078	f8edf7f14236fcd3	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:59:11Z	pure-transitions	run	f88b078	ae778883f2e7a362	exit 0, 39.2 s	holds
+2026-12-01T06:59:50Z	pure-transitions	sync	f88b078	ae778883f2e7a362	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:59:51Z	match-ends	run	f88b078	f8edf7f14236fcd3	exit 0, 0.4 s	holds
+2026-12-01T06:59:51Z	match-ends	sync	f88b078	f8edf7f14236fcd3	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:59:52Z	tape-order	run	f88b078	f8edf7f14236fcd3	exit 0, 0.3 s	holds
+2026-12-01T06:59:52Z	tape-order	sync	f88b078	f8edf7f14236fcd3	V2: eight powers, NỔ KÉP can shrink the board by two, classic mode added; the model and the sampled checks were read against the new code	holds
+2026-12-01T06:59:52Z	board-legal	run	f88b078	ae778883f2e7a362	exit 0, 74.9 s	holds
+2026-12-01T07:01:09Z	win-from-board	run	f88b078	08dc59f14db2706c	exit 0, 196.2 s	holds
+2026-12-01T07:04:26Z	turn-guards	run	f88b078	c6ef87dc81b55162	exit 0, 98.7 s	holds
+2026-12-01T07:06:06Z	turn-handover	run	f88b078	f8edf7f14236fcd3	exit 0, 78.4 s	holds
+2026-12-01T07:07:25Z	pure-transitions	run	f88b078	ae778883f2e7a362	exit 0, 72.7 s	holds
+2026-12-01T07:08:38Z	match-ends	run	f88b078	f8edf7f14236fcd3	exit 0, 0.8 s	holds
+2026-12-01T07:08:40Z	tape-order	run	f88b078	f8edf7f14236fcd3	exit 0, 0.6 s	holds

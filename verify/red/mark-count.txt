@@ -6,7 +6,7 @@
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
 
-Model board rules of MÁY CỜ 09. 20000 states, 583990 transitions, deepest path 4.
+Model board rules of MÁY CỜ 09. 20000 states, 742906 transitions, deepest path 4.
 BOUNDED. The exploration stopped at 20000 states or depth 5. A pass means nothing was found in what was visited, not a proof.
   assumes the dice are left out: the model plays every power the table could legally offer, not the one it would roll
   assumes the roll on a board that already holds a line is covered by a sampled test, not by this model
@@ -15,8 +15,8 @@ BOUNDED. The exploration stopped at 20000 states or depth 5. A pass means nothin
   assumes the search is capped at 20000 states and 5 transitions deep, so a pass is bounded, not exhaustive
 pass  inv:legal-board. 20000 states checked, bounded
 pass  inv:win-from-board. 20000 states checked, bounded
-pass  guard:turn. 1260000 enabled and refused cases agree with the implementation, bounded
-FAIL  post:turn. a turn adds one mark and a power takes or adds at most one more; it never leaves the board with 4 (and 57240 more). Steps: turn({"cell":0,"power":"twin"}).
+pass  guard:turn. 1620000 enabled and refused cases agree with the implementation, bounded
+FAIL  post:turn. a turn adds one mark and a power changes the count by at most two either way; it never leaves the board with 4 (and 59403 more). Steps: turn({"cell":0,"power":"twin"}).
 pass  pure. no apply changed its input
 pass  deadlock. every state has a step or is a stopping point, bounded
 pass  coverage. 1 of 1 steps reached so far. Not decided on a bounded search

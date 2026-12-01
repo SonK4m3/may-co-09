@@ -25,6 +25,8 @@
   --paper-ink: #26221c;
   --paper-mute: #6d6455;
   --paper-line: rgba(38, 34, 28, 0.26);
+  --room-2: #121417;
+  --chassis-2: #1d1f23;
   --font-display: "Segoe UI", "Segoe UI Variable Display", system-ui, -apple-system,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
@@ -1932,5 +1934,278 @@ button:focus-visible {
   }
   .tape.is-empty {
     padding: 4px 8px 8px;
+  }
+}
+/* ---------- V2: the day machine, the door settings, the tear and the hint ---------- */
+
+html[data-theme="day"] {
+  --room: #e9e2d4;
+  --room-2: #ded5c3;
+  --chassis: #f5efe2;
+  --chassis-hi: #fbf7ec;
+  --chassis-2: #e6ddcc;
+  --panel: #efe8d9;
+  --ink: #241f18;
+  --mute: #6b6355;
+  --line: #c9c0ae;
+  --line-soft: #d8cfbd;
+  --accent: #c4471a;
+  --accent-deep: #a33a14;
+  --led: #4d8a1c;
+  --led-dim: #8fb35f;
+  --paper: #fffbf0;
+  --paper-2: #f7efdd;
+  --paper-ink: #2a241c;
+  --paper-mute: #6c6251;
+  --paper-line: rgba(42, 36, 28, 0.28);
+}
+
+html[data-theme="day"] body {
+  background-color: var(--room);
+  background-image: radial-gradient(120% 70% at 50% -10%, #f3ecdd 0%, var(--room) 55%, var(--room-2) 100%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.014) 0 1px, transparent 1px 3px);
+}
+
+html[data-theme="day"] .machine {
+  background: linear-gradient(180deg, var(--chassis-hi) 0%, var(--chassis) 42%, var(--chassis-2) 100%);
+  border-color: var(--line);
+  box-shadow: 0 24px 50px -28px rgba(60, 45, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.06);
+}
+
+html[data-theme="day"] .machine::before {
+  border-color: rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="day"] .screw {
+  background: radial-gradient(circle at 35% 30%, #fdfaf2, #b4a992 70%);
+}
+
+html[data-theme="day"] .screw::after {
+  background: rgba(80, 64, 40, 0.35);
+}
+
+html[data-theme="day"] .brand__num,
+html[data-theme="day"] .tally,
+html[data-theme="day"] .drum__window,
+html[data-theme="day"] .drum__tag,
+html[data-theme="day"] .switch,
+html[data-theme="day"] .btn {
+  background: #efe7d7;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html[data-theme="day"] .drum__window {
+  background: #e3dac7;
+  box-shadow: inset 0 2px 6px rgba(80, 64, 40, 0.16);
+}
+
+html[data-theme="day"] .drum__item {
+  color: var(--mute);
+}
+
+html[data-theme="day"] .bezel {
+  background: #e2d8c4;
+  border-color: #c6bca8;
+  box-shadow: inset 0 2px 8px rgba(80, 64, 40, 0.2), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+html[data-theme="day"] .cell {
+  background: linear-gradient(180deg, #fbf6ea 0%, #f0e9db 48%, #e8e0cf 100%);
+  border-color: #c7bda9;
+  box-shadow: 0 3px 0 #cfc5b1, 0 5px 8px -2px rgba(80, 64, 40, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="day"] .cell__num {
+  color: #776d5c;
+  opacity: 0.5;
+}
+
+html[data-theme="day"] .mark--x {
+  color: #3f7d12;
+  filter: drop-shadow(0 0 9px rgba(77, 138, 28, 0.28));
+}
+
+html[data-theme="day"] .mark--o {
+  color: #c4471a;
+  filter: drop-shadow(0 0 9px rgba(196, 71, 26, 0.24));
+}
+
+html[data-theme="day"] .slot__lip,
+html[data-theme="day"] .slot__lip--bottom {
+  background: linear-gradient(180deg, #c3b7a0, #a99d86 70%, #bfb39c);
+  border-color: #b0a48d;
+}
+
+html[data-theme="day"] .tape {
+  box-shadow: 0 14px 26px -18px rgba(60, 45, 20, 0.55);
+}
+
+html[data-theme="day"] .btn--stamp {
+  background: var(--accent);
+  border-color: #a33a14;
+  color: #fff6ea;
+  box-shadow: 0 3px 0 #7d2b0c;
+}
+
+html[data-theme="day"] .switch__btn[aria-pressed="true"] {
+  background: #d9cfba;
+  color: var(--ink);
+  box-shadow: inset 0 2px 4px rgba(80, 64, 40, 0.2);
+}
+
+html[data-theme="day"] .status.is-yours {
+  color: #3f7d12;
+}
+
+html[data-theme="day"] .cell.is-win {
+  border-color: var(--led);
+  box-shadow: 0 0 0 2px var(--led), 0 0 18px rgba(77, 138, 28, 0.35);
+}
+
+/* ---- the settings door on the paper ---- */
+
+.sheet__settings {
+  margin: 4px 0 12px;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--paper-line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setting__label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+}
+
+.setting .switch {
+  border-color: var(--paper-line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.setting .switch__btn {
+  color: var(--paper-mute);
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 8px;
+}
+
+.setting .switch__btn[aria-pressed="true"] {
+  background: rgba(42, 36, 28, 0.12);
+  color: var(--paper-ink);
+  box-shadow: none;
+}
+
+.setting__hint {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--paper-mute);
+}
+
+/* ---- the tear on a fresh strip ---- */
+
+.strip.is-tearing {
+  transform-origin: 50% 0;
+  animation: stripIn var(--mid) var(--ease-back), tear 520ms var(--ease-out) 120ms;
+}
+
+@keyframes tear {
+  0% { transform: rotate(0deg) translateY(0); }
+  35% { transform: rotate(-0.55deg) translateY(-1px); }
+  70% { transform: rotate(0.3deg) translateY(0); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+/* ---- the hint a NHÌN strip points at ---- */
+
+.cell.is-hint::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 8px;
+  border: 2px dashed var(--led);
+  box-shadow: 0 0 16px rgba(182, 242, 58, 0.35);
+  animation: hintPulse 1200ms var(--ease) 2;
+  pointer-events: none;
+}
+
+html[data-theme="day"] .cell.is-hint::after {
+  border-color: #3f7d12;
+  box-shadow: 0 0 14px rgba(77, 138, 28, 0.3);
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* ---- the daily line on the receipt ---- */
+
+.receipt__daily {
+  margin: -6px 0 10px;
+  padding: 6px 8px;
+  border: 1px dashed var(--paper-line);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--paper-ink);
+}
+.tape__streak {
+  display: block;
+  margin-top: 4px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--accent-deep);
+  text-transform: uppercase;
+}
+
+html[data-theme="day"] .tape__streak {
+  color: #a33a14;
+}
+/* ---------- V2 pass 1: the door fits the narrowest sheet ---------- */
+
+.setting {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.setting .setting__label {
+  flex: 1 1 100%;
+}
+
+.setting .switch {
+  flex: 1 1 100%;
+  display: flex;
+}
+
+.setting .switch__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+@media (max-width: 360px) {
+  .setting .switch__btn {
+    letter-spacing: 0.04em;
+    padding: 0 4px;
   }
 }

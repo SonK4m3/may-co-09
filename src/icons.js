@@ -21,6 +21,12 @@ export const ICONS = {
   swap: wrap(
     `<path d="M3.4 8.2h13.2"/><path d="M13.4 4.6 17 8.2l-3.6 3.6"/><path d="M20.6 15.8H7.4"/><path d="M10.6 12.2 7 15.8l3.6 3.6"/>`
   ),
+  peek: wrap(
+    `<path d="M2.6 12c2.6-4.2 5.8-6.2 9.4-6.2S18.8 7.8 21.4 12c-2.6 4.2-5.8 6.2-9.4 6.2S5.2 16.2 2.6 12Z"/><circle cx="12" cy="12" r="2.9"/><path d="M12 2.2v1.6"/>`
+  ),
+  blast: wrap(
+    `<circle cx="7.4" cy="16" r="4.4"/><circle cx="16.8" cy="8" r="4.2"/><path d="M10.6 13.2 12.6 11"/><path d="M19.6 3.4 21 2"/><path d="M21.6 6.2l-1.8-.2"/><path d="M4.2 10.6 2.4 10.4"/>`
+  ),
   silence: wrap(
     `<rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4"/><circle cx="8.4" cy="8.4" r="1"/><circle cx="15.6" cy="15.6" r="1"/><circle cx="12" cy="12" r="1"/><path d="M4.6 19.4 19.4 4.6"/>`
   ),

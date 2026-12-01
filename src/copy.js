@@ -85,7 +85,44 @@ export const POWERS = {
     name: "CÂM LẶNG",
     rule: "Đối thủ không gieo được ở lượt kế tiếp.",
   },
+  peek: {
+    name: "NHÌN",
+    rule: "Chỉ ra ô trống tốt nhất cho bạn.",
+  },
+  blast: {
+    name: "NỔ KÉP",
+    rule: "Xoá hai quân đối thủ nguy hiểm nhất.",
+  },
 };
+
+export const DAILY = {
+  title: "THỬ THÁCH NGÀY",
+  streak: (n) => `CHUỖI ${n} NGÀY`,
+  first: "NGÀY ĐẦU",
+  copy: "CHÉP KẾT QUẢ",
+  copied: "ĐÃ CHÉP",
+  failed: "KHÔNG CHÉP ĐƯỢC",
+  note: "Cùng một mã cho mọi người trong ngày. Chuỗi đếm những ngày bạn chơi xong.",
+  line: (day, streak) => `THỬ THÁCH NGÀY ${day}${streak > 1 ? ` · CHUỖI ${streak} NGÀY` : ""}`,
+};
+
+export const SETTINGS = {
+  title: "CÀI MÁY",
+  mode: "CHẾ ĐỘ",
+  powers: "QUYỀN NĂNG",
+  classic: "CỔ ĐIỂN",
+  classicHint: "Không gieo. Tic tac toe như cũ.",
+  theme: "ÁNH SÁNG",
+  night: "BAN ĐÊM",
+  day: "BAN NGÀY",
+  sound: "ÂM THANH",
+  on: "BẬT",
+  off: "TẮT",
+  soundHint: "Hai tiếng ngắn: bấm phím và máy in. Mặc định tắt.",
+  storage: "Chuỗi ngày nằm trong máy này; xoá dữ liệu trình duyệt là mất.",
+};
+
+export const TAPE_CLASSIC = "CỔ ĐIỂN";
 
 export const MODE = {
   machine: "MÁY",
