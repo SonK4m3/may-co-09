@@ -17,7 +17,7 @@ import { createGame, placeMark, rollFor, applyPower, X, O, EMPTY } from "../src/
 // seven free cells, X to move.
 function openGame() {
   const game = createGame();
-  game.board = [X, EMPTY, EMPTY, EMPTY, O, EMPTY, EMPTY, EMPTY, EMPTY];
+  game.board = [X, EMPTY, EMPTY, O, O, EMPTY, EMPTY, EMPTY, EMPTY];
   game.turn = X;
   game.lastCell = 0;
   return game;
@@ -45,11 +45,13 @@ function forcedRoll(state, power) {
 test("every power is reachable through an injected roll and does its one thing", () => {
   const expected = {
     bomb: (board) => board[4] === EMPTY,
+    blast: (board) => board[3] === EMPTY && board[4] === EMPTY,
     steal: (board) => board[4] === X,
     twin: (board) => board.filter((cell) => cell === X).length === 2,
     freeze: (board, state) => state.skip === O && board[4] === O,
     swap: (board, state) => board[0] === O && board[4] === X && state.skip === null,
     silence: (board, state) => state.silenced === O && board[4] === O,
+    peek: (board, state) => board.every((cell, index) => cell === openGame().board[index]) && Number.isInteger(state.hint),
   };
   for (const power of POWER_ORDER) {
     const game = openGame();
@@ -86,7 +88,7 @@ test("the roll table never offers a power that cannot act", () => {
   first.turn = X;
   assert.deepEqual(
     availablePowers(first).sort(),
-    ["freeze", "silence", "twin"].sort(),
+    ["freeze", "silence", "twin", "peek"].sort(),
     "on an empty board only the three that need nothing can roll"
   );
   const withRival = openGame();

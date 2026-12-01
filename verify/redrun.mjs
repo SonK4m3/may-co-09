@@ -101,6 +101,15 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "classic-mode",
+    note: "the classic switch is ignored, so a match with it on rolls powers anyway",
+    file: "src/rules.js",
+    find: "  if (state.classic) {",
+    replace: "  if (false && state.classic) {",
+    args: ["--test", "verify/classic.test.mjs"],
+    expect: "FAIL  a classic match never rolls",
+  },
+  {
     id: "match-ends",
     note: "no end is ever declared, so a match runs past the paper limit",
     file: "src/rules.js",

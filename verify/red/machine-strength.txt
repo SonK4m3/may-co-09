@@ -5,12 +5,12 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  the hard machine does not lose to a player who picks at random (1.7106ms)
+FAIL  the hard machine does not lose to a player who picks at random (1.4705ms)
 FAIL  failing tests:
-FAIL  the hard machine does not lose to a player who picks at random (1.7106ms)
+FAIL  the hard machine does not lose to a player who picks at random (1.4705ms)
 
-✖ the hard machine does not lose to a player who picks at random (1.7106ms)
-✔ a match code replays the same rolls and a different code does not (2.0936ms)
+✖ the hard machine does not lose to a player who picks at random (1.4705ms)
+✔ a match code replays the same rolls and a different code does not (1.5667ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 1
@@ -18,12 +18,12 @@ FAIL  the hard machine does not lose to a player who picks at random (1.7106ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 100.507
+ℹ duration_ms 135.0221
 
 ✖ failing tests:
 
 test at verify\extra.test.mjs:19:1
-✖ the hard machine does not lose to a player who picks at random (1.7106ms)
+✖ the hard machine does not lose to a player who picks at random (1.4705ms)
   AssertionError [ERR_ASSERTION]: seed 1 let the random player win
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-machine-strength/verify/extra.test.mjs:32:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)

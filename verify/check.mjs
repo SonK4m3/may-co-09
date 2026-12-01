@@ -104,8 +104,8 @@ const model = {
         if (after.turns !== before.turns + 1) return "a turn must count exactly one turn";
         const marks = (board) => board.filter((cell) => cell === X || cell === O).length;
         const delta = marks(after.board) - marks(before.board);
-        if (![0, 1, 2].includes(delta)) {
-          return "a turn adds one mark and a power takes or adds at most one more; it never leaves the board with " + delta;
+        if (![-1, 0, 1, 2].includes(delta)) {
+          return "a turn adds one mark and a power changes the count by at most two either way; it never leaves the board with " + delta;
         }
         if (!after.over) {
           const owed = other(before.turn);

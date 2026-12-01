@@ -7,3 +7,5 @@ serve.err.txt
 .vercel
 serve-lead.out.txt
 serve-lead.err.txt
+serve-v2.out.txt
+serve-v2.err.txt

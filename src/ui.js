@@ -13,7 +13,20 @@ import {
   MAX_TURNS,
 } from "./rules.js";
 import { chooseMove } from "./ai.js";
-import { TAPE, TURN, RESULT, POWERS, RULES, SIDE, CODEX, SEED, cellLabel } from "./copy.js";
+import {
+  TAPE,
+  TURN,
+  RESULT,
+  POWERS,
+  RULES,
+  SIDE,
+  CODEX,
+  SEED,
+  DAILY,
+  SETTINGS,
+  TAPE_CLASSIC,
+  cellLabel,
+} from "./copy.js";
 import { POWER_CHANCE } from "./powers.js";
 import { enabled } from "./features.js";
 import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelForSeed } from "./seeded.js";
@@ -78,6 +91,9 @@ const dom = {
   resultSub: $("#resultSub"),
   resultList: $("#resultList"),
   resultCode: $("#resultCode"),
+  resultDaily: $("#resultDaily"),
+  copyResultBtn: $("#copyResultBtn"),
+  settingsBlock: $("#settingsBlock"),
   copyBtn: $("#copyBtn"),
   todayBtn: $("#todayBtn"),
   codexLine: $("#codexLine"),
@@ -105,14 +121,100 @@ const store = {
   },
 };
 
-let settings = store.read("mayco09.settings", { mode: "machine", level: "normal" });
+let settings = {
+  mode: "machine",
+  level: "normal",
+  theme: "night",
+  sound: false,
+  classic: false,
+  ...store.read("mayco09.settings", {}),
+};
 if (!["machine", "two"].includes(settings.mode)) settings.mode = "machine";
 if (!["easy", "normal", "hard"].includes(settings.level)) settings.level = "normal";
+if (!["night", "day"].includes(settings.theme)) settings.theme = "night";
+settings.sound = settings.sound === true;
+settings.classic = settings.classic === true;
+
+// The theme is applied before the first paint, so nothing flashes.
+document.documentElement.dataset.theme = settings.theme;
 
 let tally = store.read("mayco09.tally", { win: 0, loss: 0, draw: 0 });
 
+/* ---------- sound: two short cues, off until the switch is on ---------- */
+
+let audio = null;
+
+function ensureAudio() {
+  if (!settings.sound) return null;
+  if (!audio) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audio = new Ctx();
+  }
+  if (audio.state === "suspended") audio.resume();
+  return audio;
+}
+
+function cue(kind) {
+  const ctx = ensureAudio();
+  if (!ctx) return null;
+  const at = ctx.currentTime;
+  const tone = (freq, length, gain = 0.05, type = "square") => {
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    vol.gain.setValueAtTime(gain, at);
+    vol.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    osc.connect(vol).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + length + 0.02);
+  };
+  if (kind === "key") tone(660, 0.07, 0.05);
+  if (kind === "print") {
+    tone(1180, 0.05, 0.035);
+    setTimeout(() => tone(880, 0.06, 0.03), 70);
+  }
+  return undefined;
+}
+
+/* ---------- the daily challenge and its streak ---------- */
+
+const DAILY_KEY = "mayco09.daily";
+
+function readDaily() {
+  const raw = store.read(DAILY_KEY, { lastDay: 0, streak: 0, days: {} });
+  return {
+    lastDay: Number(raw.lastDay) || 0,
+    streak: Number(raw.streak) || 0,
+    days: raw.days && typeof raw.days === "object" ? raw.days : {},
+  };
+}
+
+function isDailyMatch() {
+  return hasSeed && matchSeed === todaySeed();
+}
+
+function streakToday() {
+  const daily = readDaily();
+  if (daily.lastDay === todaySeed()) return daily.streak;
+  return daily.lastDay === todaySeed() - 1 ? daily.streak + 1 : 1;
+}
+
+// A day counts when a daily match is played to its end, and counts once.
+function recordDaily() {
+  if (!hasSeed || !isDailyMatch() || !game.over) return;
+  const daily = readDaily();
+  const day = todaySeed();
+  if (daily.days[day]) return;
+  daily.days[day] = game.winner === X ? "win" : game.winner === O ? "loss" : "draw";
+  daily.streak = daily.lastDay === day - 1 ? daily.streak + 1 : 1;
+  daily.lastDay = day;
+  store.write(DAILY_KEY, daily);
+}
+
 /* ---------- state ---------- */
-let game = createGame();
+let game = createGame({ classic: settings.classic });
 let mode = settings.mode;
 let level = settings.level;
 let busy = false;
@@ -228,12 +330,17 @@ function paintTally() {
 function emptyTapeEl() {
   const wrap = document.createElement("div");
   wrap.className = "tape__empty";
-  const daily = hasSeed
-    ? `<button type="button" class="tape__today" data-daily="1" title="${SEED.chipTitle}">${SEED.chip(
-        labelForSeed(todaySeed())
-      )}</button>`
-    : "";
-  wrap.innerHTML = `<span class="tape__empty-k">CHƯA IN GÌ</span><span class="tape__empty-l">Bấm một ô để máy gieo.</span>${daily}`;
+  const code = labelForSeed(todaySeed());
+  const label = `${DAILY.title} · ${code}`;
+  const streakCount = settings.classic ? 0 : streakToday();
+  const streak = streakCount > 1 ? `<span class="tape__streak">${DAILY.streak(streakCount)}</span>` : "";
+  const daily =
+    hasSeed && !settings.classic
+      ? `<button type="button" class="tape__today" data-daily="1" title="${SEED.chipTitle}">${label}</button>${streak}`
+      : "";
+  const emptyTitle = settings.classic ? TAPE_CLASSIC : "CHƯA IN GÌ";
+  const emptyLine = settings.classic ? "Không gieo quyền năng. Tic tac toe như cũ." : "Bấm một ô để máy gieo.";
+  wrap.innerHTML = `<span class="tape__empty-k">${emptyTitle}</span><span class="tape__empty-l">${emptyLine}</span>${daily}`;
   return wrap;
 }
 
@@ -254,6 +361,8 @@ function effectLine(entry) {
   if (power === "freeze") return "đối thủ mất lượt kế tiếp";
   if (power === "silence") return "đối thủ không gieo được lượt kế";
   if (power === "swap") return `đổi ${cellLabel(entry.from)} với ${cellLabel(entry.to)}`;
+  if (power === "peek" && Number.isInteger(entry.hint)) return `gợi ý ${cellLabel(entry.hint)}`;
+  if (power === "blast") return `xoá ${(entry.targets ?? []).map(cellLabel).join(" và ")}`;
   return "";
 }
 
@@ -313,7 +422,13 @@ function flushTape() {
   dom.tape.classList.remove("is-empty");
   for (let i = tapeRendered; i < game.tape.length; i += 1) {
     const el = stripElement(game.tape[i]);
-    if (el) dom.tape.insertBefore(el, dom.tape.firstChild);
+    if (el) {
+      const paper = el.querySelector(".strip") ?? el;
+      paper.classList.add("is-tearing");
+      setTimeout(() => paper.classList.remove("is-tearing"), 900);
+      domePrint();
+      dom.tape.insertBefore(el, dom.tape.firstChild);
+    }
   }
   tapeRendered = game.tape.length;
   while (dom.tape.children.length > 6) dom.tape.lastElementChild.remove();
@@ -327,10 +442,18 @@ function printTapeOnly() {
   flushTape();
 }
 
+function domePrint() {
+  cue("print");
+}
+
 /* ---------- drum ---------- */
+function paintIdleDrum() {
+  dom.drumItem.textContent = settings.classic ? TAPE_CLASSIC : "SẴN SÀNG";
+}
+
 function drumSet(power) {
   if (!power) {
-    dom.drumItem.textContent = "—";
+    paintIdleDrum();
     return;
   }
   dom.drumItem.innerHTML = `${ICONS[power] || ""}<span>${POWERS[power]?.name || power}</span>`;
@@ -406,6 +529,11 @@ async function runEffect(cells, power, side) {
   paintBoard();
   cells.forEach((c) => {
     const cell = cellsDom[c.index];
+    if (c.action === "hint") {
+      cell.classList.add("is-hint");
+      setTimeout(() => cell.classList.remove("is-hint"), 2800);
+      return;
+    }
     cell.style.setProperty("--burst-ink", ink);
     cell.classList.add("is-burst");
     if (c.action === "convert") cell.classList.add("is-converting");
@@ -425,6 +553,7 @@ async function runTurn(index, myEpoch) {
   if (!placed.ok) return;
   game = placed.state;
   paintBoard({ placed: index });
+  cue("key");
   await wait(120);
   if (stale()) return;
   await scanColumn(index);
@@ -538,6 +667,20 @@ function showResult() {
     dom.todayBtn.hidden = false;
     dom.copyBtn.textContent = SEED.copy;
   }
+  recordDaily();
+  if (hasSeed) {
+    const daily = readDaily();
+    const onDaily = isDailyMatch();
+    dom.resultDaily.hidden = !onDaily;
+    if (onDaily) {
+      dom.resultDaily.textContent = DAILY.line(
+        labelForSeed(todaySeed()),
+        daily.lastDay === todaySeed() ? daily.streak : streakToday()
+      );
+    }
+    dom.copyResultBtn.hidden = false;
+    dom.copyResultBtn.textContent = DAILY.copy;
+  }
   if (hasCodex) {
     codex.record(store, game.powers);
     paintCodex();
@@ -594,13 +737,13 @@ function resetMatch() {
     clearTimeout(receiptTimer);
     receiptTimer = null;
   }
-  game = createGame();
+  game = createGame({ classic: settings.classic });
   setBusy(false);
   hideResult();
   clearWinLine();
   resetTape();
   drumSet(null);
-  dom.drumItem.textContent = "SẴN SÀNG";
+  paintIdleDrum();
   dom.drum.classList.remove("is-hit", "is-miss");
   cellsDom.forEach((cell) => {
     cell.classList.remove("is-filled", "is-last", "just-placed");
@@ -628,11 +771,54 @@ function fillRules() {
     dom.rulesNotes.append(seedLine);
   }
   paintCodex();
+  fillSettings();
   [RULES.odds(POWER_CHANCE), RULES.paper(MAX_TURNS), RULES.keys].forEach((line) => {
     const li = document.createElement("li");
     li.textContent = line;
     dom.rulesNotes.append(li);
   });
+}
+
+/* ---------- the settings door ---------- */
+
+function segmented(id, options, value) {
+  return `<div class="switch" id="${id}" role="group">${options
+    .map(
+      ([key, label]) =>
+        `<button type="button" class="switch__btn" data-value="${key}" aria-pressed="${
+          key === value
+        }">${label}</button>`
+    )
+    .join("")}</div>`;
+}
+
+function fillSettings() {
+  dom.settingsBlock.innerHTML = `
+    <div class="setting"><span class="setting__label">${SETTINGS.mode}</span>${segmented(
+      "setClassic",
+      [
+        ["powers", SETTINGS.powers],
+        ["classic", SETTINGS.classic],
+      ],
+      settings.classic ? "classic" : "powers"
+    )}</div>
+    <div class="setting"><span class="setting__label">${SETTINGS.theme}</span>${segmented(
+      "setTheme",
+      [
+        ["night", SETTINGS.night],
+        ["day", SETTINGS.day],
+      ],
+      settings.theme
+    )}</div>
+    <div class="setting"><span class="setting__label">${SETTINGS.sound}</span>${segmented(
+      "setSound",
+      [
+        ["off", SETTINGS.off],
+        ["on", SETTINGS.on],
+      ],
+      settings.sound ? "on" : "off"
+    )}</div>
+    <p class="setting__hint">${SETTINGS.classicHint} ${SETTINGS.soundHint} ${SETTINGS.storage}</p>`;
 }
 
 /* ---------- settings ---------- */
@@ -647,7 +833,13 @@ function paintSwitches() {
 }
 
 function saveSettings() {
-  store.write("mayco09.settings", { mode, level });
+  store.write("mayco09.settings", {
+    mode,
+    level,
+    theme: settings.theme,
+    sound: settings.sound,
+    classic: settings.classic,
+  });
 }
 
 /* ---------- events ---------- */
@@ -701,6 +893,55 @@ dom.rulesClose.addEventListener("click", () => dom.rulesDialog.close());
 
 dom.rulesDialog.addEventListener("click", (event) => {
   if (event.target === dom.rulesDialog) dom.rulesDialog.close();
+});
+
+dom.settingsBlock.addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-value]");
+  if (!btn) return;
+  const group = btn.parentElement.id;
+  const value = btn.dataset.value;
+  if (group === "setClassic") {
+    settings.classic = value === "classic";
+    saveSettings();
+    fillSettings();
+    newGame();
+    return;
+  }
+  if (group === "setTheme") {
+    settings.theme = value === "day" ? "day" : "night";
+    document.documentElement.dataset.theme = settings.theme;
+    saveSettings();
+    fillSettings();
+    return;
+  }
+  if (group === "setSound") {
+    settings.sound = value === "on";
+    saveSettings();
+    fillSettings();
+    if (settings.sound) cue("key");
+  }
+});
+
+dom.copyResultBtn.addEventListener("click", async () => {
+  const daily = readDaily();
+  const onDaily = isDailyMatch();
+  const head = onDaily
+    ? `MÁY CỜ 09 · ${DAILY.line(labelForSeed(todaySeed()), daily.lastDay === todaySeed() ? daily.streak : streakToday())}`
+    : `MÁY CỜ 09 · MÃ VÁN ${labelForSeed(matchSeed)}`;
+  const lines = [
+    head,
+    `${verdictText()} · ${game.turns} lượt · ${game.powers.length} quyền năng`,
+    linkForSeed(onDaily ? todaySeed() : matchSeed, location.href),
+  ];
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    dom.copyResultBtn.textContent = DAILY.copied;
+  } catch {
+    dom.copyResultBtn.textContent = DAILY.failed;
+  }
+  setTimeout(() => {
+    dom.copyResultBtn.textContent = DAILY.copy;
+  }, 1800);
 });
 
 dom.rematchBtn.addEventListener("click", newGame);

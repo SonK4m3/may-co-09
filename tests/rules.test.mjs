@@ -166,3 +166,10 @@ function mulberry32(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+test("a classic match never rolls a power", () => {
+  const game = placeMark(createGame({ classic: true }), 4).state;
+  const rolled = rollFor(game, () => 0); // a rand that would always hit
+  assert.equal(rolled.power, null);
+  assert.equal(rolled.reason, "classic");
+  assert.equal(rolled.state.tape.length, 0);
+});

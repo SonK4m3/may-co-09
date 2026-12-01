@@ -4,6 +4,15 @@ Tic tac toe trên một cái máy: mỗi lần bấm một ô, máy có thể gi
 
 ![MÁY CỜ 09 đang in một quyền năng BOM](docs/shot.png)
 
+
+## V2: cái máy đã thành một chỗ chơi lâu hơn
+
+- **Tám quyền năng** thay vì sáu: thêm NHÌN (chỉ ra ô trống tốt nhất cho bạn) và NỔ KÉP (xoá hai quân đối thủ).
+- **Chế độ CỔ ĐIỂN**: tắt hết quyền năng, in giấy ra một câu giải thích, chơi như tic tac toe cũ. Mở `LUẬT` → CÀI MÁY.
+- **Thử thách ngày**: vé trên dải giấy in mã của hôm nay, cùng một mã cho mọi người; chuỗi ngày nằm trong máy; hết ván thì biên lai có dòng thử thách và nút `CHÉP KẾT QUẢ` để dán đi đâu cũng được.
+- **Máy ban ngày**: cùng cái máy, theme sáng, đổi ngay trong `LUẬT` → ÁNH SÁNG; theme tối vẫn là mặc định.
+- **Âm thanh, mặc định tắt**: bật trong `LUẬT` → ÂM THANH; hai tiếng ngắn sinh bằng code, không có file âm thanh nào, không tự phát.
+
 ## Chạy
 
 - Bản chạy: https://tic-tac-toe-powers.vercel.app
