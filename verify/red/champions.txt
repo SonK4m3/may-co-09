@@ -1,0 +1,78 @@
+# seeded defect for champions
+# a champion loses its own passive, so two champions share one and the table is no longer six distinct passives
+# file: src/champions.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/champions.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  six champions, unique ids, Vietnamese names and one passive each (8.4026ms)
+FAIL  the six passives are the ones the rules implement (6.3673ms)
+FAIL  failing tests:
+FAIL  six champions, unique ids, Vietnamese names and one passive each (8.4026ms)
+FAIL  the six passives are the ones the rules implement (6.3673ms)
+
+✖ six champions, unique ids, Vietnamese names and one passive each (8.4026ms)
+✔ the default champion exists and is the printer (3.0738ms)
+✔ a nonsense pick falls back to the default and never throws (1.4486ms)
+✔ championById throws on nonsense and returns the real champion otherwise (3.1767ms)
+✔ the passive of a side is read from that side's pick (1.0551ms)
+✖ the six passives are the ones the rules implement (6.3673ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 4
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306.5776
+
+✖ failing tests:
+
+test at tests\champions.test.mjs:16:1
+✖ six champions, unique ids, Vietnamese names and one passive each (8.4026ms)
+  AssertionError [ERR_ASSERTION]: every champion has its own passive
+  
+  5 !== 6
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-champions/tests/champions.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 6,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\champions.test.mjs:54:1
+✖ the six passives are the ones the rules implement (6.3673ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'chance',
+      'deaf',
+      'firstRollHit',
+      'meterStart',
+      'seer',
+      'shield',
+  +   'shield'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-champions/tests/champions.test.mjs:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'deaf', 'firstRollHit', 'meterStart', 'seer', 'shield', 'shield' ],
+    expected: [ 'chance', 'deaf', 'firstRollHit', 'meterStart', 'seer', 'shield' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

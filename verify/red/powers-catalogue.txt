@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  the catalogue has twenty powers, two families and weights summing to 100 (1.9669ms)
+FAIL  the catalogue has twenty powers, two families and weights summing to 100 (10.6822ms)
 FAIL  failing tests:
-FAIL  the catalogue has twenty powers, two families and weights summing to 100 (1.9669ms)
+FAIL  the catalogue has twenty powers, two families and weights summing to 100 (10.6822ms)
 
-✖ the catalogue has twenty powers, two families and weights summing to 100 (1.9669ms)
-✔ a power whose condition cannot hold is never offered (0.5878ms)
-✔ the same rand sequence picks the same power (1.0057ms)
-✔ every cast power does one bounded thing on a board that meets its needs (2.5465ms)
-✔ every bank power banks charges and pays exactly at the threshold (0.6468ms)
-✔ a meter never goes negative and keeps a remainder (0.2311ms)
-✔ the effects read the board size: a 10x10 board works and nothing indexes past it (8.9572ms)
-✔ a dud changes nothing and says so (0.4222ms)
-✔ the engine and the rules agree that a power exists for a placed state (0.5657ms)
+✖ the catalogue has twenty powers, two families and weights summing to 100 (10.6822ms)
+✔ a power whose condition cannot hold is never offered (4.207ms)
+✔ the same rand sequence picks the same power (4.3005ms)
+✔ every cast power does one bounded thing on a board that meets its needs (13.7229ms)
+✔ every bank power banks charges and pays exactly at the threshold (3.6333ms)
+✔ a meter never goes negative and keeps a remainder (1.374ms)
+✔ the effects read the board size: a 10x10 board works and nothing indexes past it (21.9286ms)
+✔ a dud changes nothing and says so (0.5313ms)
+✔ the engine and the rules agree that a power exists for a placed state (0.5582ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 8
@@ -25,21 +25,21 @@ FAIL  the catalogue has twenty powers, two families and weights summing to 100 (
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 160.8126
+ℹ duration_ms 505.5167
 
 ✖ failing tests:
 
 test at tests\powers-v5.test.mjs:28:1
-✖ the catalogue has twenty powers, two families and weights summing to 100 (1.9669ms)
+✖ the catalogue has twenty powers, two families and weights summing to 100 (10.6822ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   99 !== 100
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-powers-catalogue/tests/powers-v5.test.mjs:32:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.start (node:internal/test_runner/test:1262:17)
-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: 99,

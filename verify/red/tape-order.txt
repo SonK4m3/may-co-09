@@ -5,11 +5,11 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  every tape line names the side that caused it and the paper matches the powers (3.0531ms)
+FAIL  every tape line names the side that caused it and the paper matches the powers (9.3203ms)
 FAIL  failing tests:
-FAIL  every tape line names the side that caused it and the paper matches the powers (3.0531ms)
+FAIL  every tape line names the side that caused it and the paper matches the powers (9.3203ms)
 
-✖ every tape line names the side that caused it and the paper matches the powers (3.0531ms)
+✖ every tape line names the side that caused it and the paper matches the powers (9.3203ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 0
@@ -17,21 +17,21 @@ FAIL  every tape line names the side that caused it and the paper matches the po
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 160.3332
+ℹ duration_ms 302.5451
 
 ✖ failing tests:
 
 test at verify\tape.test.mjs:21:1
-✖ every tape line names the side that caused it and the paper matches the powers (3.0531ms)
+✖ every tape line names the side that caused it and the paper matches the powers (9.3203ms)
   AssertionError [ERR_ASSERTION]: seed 1: a power line was credited to the other side
   
   2 !== 1
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-tape-order/verify/tape.test.mjs:35:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.start (node:internal/test_runner/test:1262:17)
-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
     actual: 2,

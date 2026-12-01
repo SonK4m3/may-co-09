@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  the timing lines alternate and the dark module is set (3.3444ms)
-FAIL  the format bits are the spec values for every mask (0.9678ms)
+FAIL  the timing lines alternate and the dark module is set (6.1809ms)
+FAIL  the format bits are the spec values for every mask (0.844ms)
 FAIL  failing tests:
-FAIL  the timing lines alternate and the dark module is set (3.3444ms)
-FAIL  the format bits are the spec values for every mask (0.9678ms)
+FAIL  the timing lines alternate and the dark module is set (6.1809ms)
+FAIL  the format bits are the spec values for every mask (0.844ms)
 
-✔ the grid is square, sized by version, and carries its three finders (14.2035ms)
-✖ the timing lines alternate and the dark module is set (3.3444ms)
-✔ a quiet zone is left around the code when painted (2.5602ms)
-✔ the encoder picks the smallest version that holds the text (0.5824ms)
-✔ the same text always gives the same code, and different text does not (14.8838ms)
-✔ a longer invite grows the grid but stays inside 10 versions (9.1952ms)
-✖ the format bits are the spec values for every mask (0.9678ms)
+✔ the grid is square, sized by version, and carries its three finders (38.2291ms)
+✖ the timing lines alternate and the dark module is set (6.1809ms)
+✔ a quiet zone is left around the code when painted (2.9069ms)
+✔ the encoder picks the smallest version that holds the text (0.766ms)
+✔ the same text always gives the same code, and different text does not (23.3279ms)
+✔ a longer invite grows the grid but stays inside 10 versions (12.8287ms)
+✖ the format bits are the spec values for every mask (0.844ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 5
@@ -25,23 +25,23 @@ FAIL  the format bits are the spec values for every mask (0.9678ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 190.0618
+ℹ duration_ms 336.0168
 
 ✖ failing tests:
 
 test at tests\qr.test.mjs:35:1
-✖ the timing lines alternate and the dark module is set (3.3444ms)
+✖ the timing lines alternate and the dark module is set (6.1809ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   0 !== 1
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-qr-encoding/tests/qr.test.mjs:38:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: 0,
@@ -51,18 +51,18 @@ test at tests\qr.test.mjs:35:1
   }
 
 test at tests\qr.test.mjs:78:1
-✖ the format bits are the spec values for every mask (0.9678ms)
+✖ the format bits are the spec values for every mask (0.844ms)
   AssertionError [ERR_ASSERTION]: mask 0
   
   21540 !== 21522
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-qr-encoding/tests/qr.test.mjs:89:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
     actual: 21540,

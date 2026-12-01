@@ -101,6 +101,15 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "champions",
+    note: "a champion loses its own passive, so two champions share one and the table is no longer six distinct passives",
+    file: "src/champions.js",
+    find: 'passive: "chance",',
+    replace: 'passive: "shield",',
+    args: ["--test", "tests/champions.test.mjs"],
+    expect: "FAIL  six champions",
+  },
+  {
     id: "board-geometry",
     note: "the big board claims a twelve turn paper limit, so the rules and the module disagree",
     file: "src/board.js",

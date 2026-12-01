@@ -5,16 +5,16 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a message round-trips and an unknown type is refused (2.2583ms)
+FAIL  a message round-trips and an unknown type is refused (3.2874ms)
 FAIL  failing tests:
-FAIL  a message round-trips and an unknown type is refused (2.2583ms)
+FAIL  a message round-trips and an unknown type is refused (3.2874ms)
 
-✖ a message round-trips and an unknown type is refused (2.2583ms)
-✔ the validators refuse what a browser could send by accident (0.3642ms)
-✔ one seed gives one sequence, so both seats would print the same strips (0.9428ms)
-✔ codes and invites are safe to type and to paste (0.8224ms)
-✔ the client joins, hears snapshots and refreshes on a refused move (0.9431ms)
-✔ the client retries after a drop while a room is wanted (0.2153ms)
+✖ a message round-trips and an unknown type is refused (3.2874ms)
+✔ the validators refuse what a browser could send by accident (1.2456ms)
+✔ one seed gives one sequence, so both seats would print the same strips (2.3522ms)
+✔ codes and invites are safe to type and to paste (1.8402ms)
+✔ the client joins, hears snapshots and refreshes on a refused move (3.154ms)
+✔ the client retries after a drop while a room is wanted (0.7347ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 5
@@ -22,21 +22,21 @@ FAIL  a message round-trips and an unknown type is refused (2.2583ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 113.0937
+ℹ duration_ms 423.2129
 
 ✖ failing tests:
 
 test at tests\net.test.mjs:22:1
-✖ a message round-trips and an unknown type is refused (2.2583ms)
+✖ a message round-trips and an unknown type is refused (3.2874ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   true !== false
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-wire-messages/tests/net.test.mjs:30:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.start (node:internal/test_runner/test:1262:17)
-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: true,

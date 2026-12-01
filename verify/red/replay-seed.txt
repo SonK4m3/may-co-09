@@ -5,12 +5,12 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a match code replays the same rolls and a different code does not (1.902ms)
+FAIL  a match code replays the same rolls and a different code does not (7.5604ms)
 FAIL  failing tests:
-FAIL  a match code replays the same rolls and a different code does not (1.902ms)
+FAIL  a match code replays the same rolls and a different code does not (7.5604ms)
 
-✔ the hard machine does not lose to a player who picks at random (2027.2442ms)
-✖ a match code replays the same rolls and a different code does not (1.902ms)
+✔ the hard machine does not lose to a player who picks at random (3159.8593ms)
+✖ a match code replays the same rolls and a different code does not (7.5604ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 1
@@ -18,39 +18,39 @@ FAIL  a match code replays the same rolls and a different code does not (1.902ms
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2279.2504
+ℹ duration_ms 3511.9904
 
 ✖ failing tests:
 
 test at verify\extra.test.mjs:36:1
-✖ a match code replays the same rolls and a different code does not (1.902ms)
+✖ a match code replays the same rolls and a different code does not (7.5604ms)
   AssertionError [ERR_ASSERTION]: the same code gives the same rolls
   + actual - expected
   
     [
-  +   0.7843885072506964,
-  +   0.8795751654542983,
-  +   0.7801826414652169,
-  +   0.07723046443425119,
-  +   0.18167854263447225
-  -   0.18659661640413105,
-  -   0.33154604653827846,
-  -   0.4280037821736187,
-  -   0.21886042738333344,
-  -   0.4550251383334398
+  +   0.011750865262001753,
+  +   0.9050245834514499,
+  +   0.47910991054959595,
+  +   0.5147261484526098,
+  +   0.3860535614658147
+  -   0.34414510638453066,
+  -   0.24882520362734795,
+  -   0.37613589270040393,
+  -   0.06398054049350321,
+  -   0.26226514391601086
     ]
   
       at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-replay-seed/verify/extra.test.mjs:41:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
-      at Test.run (node:internal/test_runner/test:1402:25)
-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
-      at Test.postRun (node:internal/test_runner/test:1542:19)
-      at Test.run (node:internal/test_runner/test:1467:12)
-      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
-    actual: [ 0.7843885072506964, 0.8795751654542983, 0.7801826414652169, 0.07723046443425119, 0.18167854263447225 ],
-    expected: [ 0.18659661640413105, 0.33154604653827846, 0.4280037821736187, 0.21886042738333344, 0.4550251383334398 ],
+    actual: [ 0.011750865262001753, 0.9050245834514499, 0.47910991054959595, 0.5147261484526098, 0.3860535614658147 ],
+    expected: [ 0.34414510638453066, 0.24882520362734795, 0.37613589270040393, 0.06398054049350321, 0.26226514391601086 ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
