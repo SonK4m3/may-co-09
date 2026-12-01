@@ -1,0 +1,11 @@
+# The deployed site needs the page and its modules, nothing else.
+.100x/
+tests/
+verify/
+docs/
+serve.out.txt
+serve.err.txt
+serve.mjs
+*.md
+package.json
+package-lock.json
