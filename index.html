@@ -34,7 +34,7 @@
 
         <section class="stage" aria-label="Bàn cờ">
           <div class="bezel" id="bezel">
-            <div class="board" id="board" role="grid" aria-label="Bàn cờ ba nhân ba"></div>
+            <div class="board" id="board" role="group" aria-label="Bàn cờ ba nhân ba"></div>
             <div class="scan" id="scan" aria-hidden="true"><i></i></div>
           </div>
           <div class="stage__bar">
@@ -56,13 +56,14 @@
           </div>
           <div class="slot">
             <div class="slot__lip" aria-hidden="true"></div>
-            <div class="tape" id="tape" aria-live="polite" aria-label="Cuộn giấy quyền năng">
+            <div class="tape" id="tape" aria-label="Cuộn giấy quyền năng">
               <div class="tape__empty">
                 <span class="tape__empty-k">CHƯA IN GÌ</span>
                 <span class="tape__empty-l">Bấm một ô để máy gieo.</span>
               </div>
             </div>
             <div class="slot__lip slot__lip--bottom" aria-hidden="true"></div>
+            <p class="sr-only" id="tapeLive" aria-live="polite" aria-atomic="true"></p>
           </div>
         </section>
 

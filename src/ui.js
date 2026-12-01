@@ -56,6 +56,7 @@ const dom = {
   drum: $("#drum"),
   drumItem: $("#drumItem"),
   tape: $("#tape"),
+  tapeLive: $("#tapeLive"),
   powerLed: $("#powerLed"),
   tallyWin: $("#tallyWin"),
   tallyLoss: $("#tallyLoss"),
@@ -133,7 +134,6 @@ for (let i = 0; i < 9; i += 1) {
   cell.type = "button";
   cell.className = "cell";
   cell.dataset.cell = String(i);
-  cell.setAttribute("role", "gridcell");
   cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span>`;
   cell.addEventListener("click", () => onBoardTap(i));
   dom.board.append(cell);
@@ -313,6 +313,10 @@ function flushTape() {
   }
   tapeRendered = game.tape.length;
   while (dom.tape.children.length > 6) dom.tape.lastElementChild.remove();
+  // One announcement per printed line: the hidden live region carries only the
+  // newest strip, so a screen reader does not hear the whole paper again.
+  const newest = dom.tape.querySelector(".strip__head");
+  if (newest && dom.tapeLive) dom.tapeLive.textContent = newest.innerText.replace(/\s+/g, " ").trim();
 }
 
 function printTapeOnly() {
