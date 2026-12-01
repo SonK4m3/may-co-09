@@ -12,6 +12,7 @@ export const MSG = {
   joined: "joined",
   create: "create",
   vote: "vote",
+  pick: "pick",
   leave: "leave",
   left: "left",
   join: "join",

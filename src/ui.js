@@ -32,8 +32,9 @@ import { enabled } from "./features.js";
 import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelForSeed } from "./seeded.js";
 import * as codex from "./codex.js";
 import { POWER_ORDER, FAMILY_LABELS } from "./powers.js";
+import { CHAMPIONS, DEFAULT_CHAMPION, championById } from "./champions.js";
 import * as profileStore from "./profile.js";
-import { PROFILE, BOARD, EFFECT } from "./copy.js";
+import { PROFILE, BOARD, EFFECT, CHAMPION } from "./copy.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
 import { browserStore, readJson, writeJson, KEYS } from "./store.js";
 import { loadSettings, saveSettings as persistSettings, applyTheme, socketUrl } from "./settings.js";
@@ -111,6 +112,7 @@ const dom = {
   onlineStatus: $("#onlineStatus"),
   onlineCode: $("#onlineCode"),
   onlineSeats: $("#onlineSeats"),
+  onlinePicks: $("#onlinePicks"),
   ticket: $("#ticket"),
   qrCanvas: $("#qrCanvas"),
   paperEvents: $("#paperEvents"),
@@ -184,6 +186,7 @@ let online = null;
 let onlineRoom = null;
 let onlineSeat = null;
 let onlineSnap = null;
+let onlinePickRoom = "";
 let onlineAutoTried = false;
 
 function roomState(snap) {
@@ -291,6 +294,27 @@ function paintOnline() {
       dom.onlineSeats.textContent = `BẠN · ${mySeat}   BẠN KIA · ${otherSeat} ${snap.seats[mine === "x" ? "o" : "x"] ? "(ĐÃ VÀO)" : "(CHƯA VÀO)"}`;
     } else {
       dom.onlineSeats.hidden = true;
+    }
+  }
+  if (dom.onlinePicks) {
+    const mine = snap && snap.seat ? snap.seat : onlineSeat || "x";
+    const myPick = snap && snap.picks ? snap.picks[mine] : null;
+    const rivalPick = snap && snap.picks ? snap.picks[mine === "x" ? "o" : "x"] : null;
+    if (snap && snap.picks && !snap.started) {
+      dom.onlinePicks.hidden = false;
+      dom.onlinePicks.innerHTML =
+        `<div class="picks__row"><span class="picks__who">${CHAMPION.you} · ${mine.toUpperCase()}</span><strong class="picks__name">${championById(myPick || settings.championId).name}</strong></div>` +
+        `<div class="picks__row"><span class="picks__who">${CHAMPION.rival} · ${(mine === "x" ? "o" : "x").toUpperCase()}</span><strong class="picks__name">${rivalPick ? championById(rivalPick).name : CHAMPION.waiting}</strong></div>` +
+        `<div class="champions champions--room">${CHAMPIONS.map(
+          (champion) =>
+            `<button type="button" class="champion ${champion.id === myPick ? "is-picked" : ""}" data-room-champion="${champion.id}" title="${champion.rule}">${champion.name}</button>`
+        ).join("")}</div>`;
+      if (myPick !== settings.championId && onlinePickRoom !== snap.code) {
+        onlinePickRoom = snap.code;
+        withServer((client) => client.pick(settings.championId), { quiet: true });
+      }
+    } else {
+      dom.onlinePicks.hidden = true;
     }
   }
   if (code) {
@@ -456,7 +480,11 @@ async function openOnline() {
   const asked = new URLSearchParams(location.search).get("board");
   if (asked === "10x10" || asked === "3x3") settings.boardId = asked;
 }
-let game = createGame({ classic: settings.classic, boardId: settings.boardId });
+let game = createGame({
+  classic: settings.classic,
+  boardId: settings.boardId,
+  champions: { x: settings.championId, o: DEFAULT_CHAMPION },
+});
 let mode = settings.mode;
 let level = settings.level;
 let busy = false;
@@ -523,6 +551,9 @@ function paintBoard({ placed = null } = {}) {
     );
     cell.setAttribute("aria-disabled", String(value !== EMPTY || game.over || busy));
   });
+  // MẮT THẦN and NHÌN keep one cell lit for the whole turn, so the hint is part
+  // of the board paint and not a one-off animation.
+  cellsDom.forEach((cell) => cell.classList.toggle("is-hint", game.hint === Number(cell.dataset.cell) && !game.over));
   paintStatus();
 }
 
@@ -638,7 +669,16 @@ function stripElement(entry) {
   const wrap = document.createElement("div");
   wrap.className = "strip";
 
-  if (entry.kind === "power") {
+  if (entry.kind === "champion") {
+    const champion = championById(entry.champion || DEFAULT_CHAMPION);
+    wrap.classList.add("strip--champion");
+    wrap.innerHTML = `
+      <div class="strip__head">
+        <span class="strip__name">${champion.name}</span>
+        <span class="strip__stamp">NỘI TẠI</span>
+      </div>
+      <p class="strip__effect">→ ${champion.trigger}</p>`;
+  } else if (entry.kind === "power") {
     const power = POWERS[entry.power];
     const stamp = entry.outcome === "applied" ? "ĐÃ IN" : entry.outcome === "dud" ? "HỤT" : "KHÔNG ĐỔI";
     wrap.classList.add("strip--power");
@@ -1024,7 +1064,11 @@ function resetMatch() {
     clearTimeout(receiptTimer);
     receiptTimer = null;
   }
-  game = createGame({ classic: settings.classic, boardId: settings.boardId });
+  game = createGame({
+    classic: settings.classic,
+    boardId: settings.boardId,
+    champions: { x: settings.championId || DEFAULT_CHAMPION, o: DEFAULT_CHAMPION },
+  });
   profileRecorded = false;
   setBusy(false);
   hideResult();
@@ -1153,6 +1197,12 @@ function fillSettings() {
       ],
       settings.boardId || "3x3"
     )}</div>
+    <div class="setting"><span class="setting__label">${CHAMPION.label}</span>
+      <div class="champions">${CHAMPIONS.map(
+        (champion) =>
+          `<button type="button" class="champion ${champion.id === settings.championId ? "is-picked" : ""}" data-champion="${champion.id}" aria-pressed="${champion.id === settings.championId}" title="${champion.rule}"><span class="champion__name">${champion.name}</span><span class="champion__rule">${champion.rule}</span></button>`
+      ).join("")}</div>
+    </div>
     <div class="setting"><span class="setting__label">${SETTINGS.theme}</span>${segmented(
       "setTheme",
       [
@@ -1305,7 +1355,25 @@ if (dom.profileBlock) {
   });
 }
 
+if (dom.onlinePicks) {
+  dom.onlinePicks.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-room-champion]");
+    if (!card) return;
+    settings.championId = card.dataset.roomChampion;
+    saveSettings();
+    withServer((client) => client.pick(settings.championId), { quiet: true });
+  });
+}
+
 dom.settingsBlock.addEventListener("click", (event) => {
+  const championCard = event.target.closest("[data-champion]");
+  if (championCard) {
+    settings.championId = championCard.dataset.champion;
+    saveSettings();
+    fillSettings();
+    if (!onlineRoom && game.turns === 0 && !game.over && game.powers.length === 0) newGame();
+    return;
+  }
   const btn = event.target.closest("[data-value]");
   if (!btn) return;
   const group = btn.parentElement.id;

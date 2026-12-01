@@ -80,6 +80,16 @@ export const DAILY = {
   line: (day, streak) => `THỬ THÁCH NGÀY ${day}${streak > 1 ? ` · CHUỖI ${streak} NGÀY` : ""}`,
 };
 
+export const CHAMPION = {
+  label: "NHÀ VÔ ĐỊCH",
+  hint: "Chọn một nhà vô địch trước khi đánh; nội tại luôn bật cho bạn trong cả ván.",
+  you: "BẠN",
+  rival: "BẠN KIA",
+  picked: "ĐANG CHỌN",
+  locked: "ĐÃ KHOÁ",
+  waiting: "Chờ đủ hai người để bắt đầu.",
+};
+
 export const BOARD = {
   label: "BÀN CỜ",
   small: "3x3",

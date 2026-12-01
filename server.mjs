@@ -26,6 +26,8 @@ import {
   MAX_IDLE_MS,
 } from "./server/room.mjs";
 import { MSG, encode, decode, validCell, validCode, validBoard, PROTOCOL, randomSeed } from "./src/net/protocol.js";
+import { isChampionId } from "./src/champions.js";
+import { pick as pickChampion } from "./server/room.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const serveStatic = createStatic(ROOT);
@@ -204,8 +206,18 @@ function handle(conn, raw) {
     conn.room = room;
     conn.seat = result.seat;
     send(conn, MSG.joined, { code: room.code, boardId: room.boardId, seat: result.seat, seed: room.seed, token: result.token, proto: PROTOCOL });
-    // Two seats in one room is the start: nobody has to press a button twice.
-    start(room);
+    // Not the start: both seats pick a champion first, then the host presses
+    // BẮT ĐẦU, which is what carries the picks into the game.
+    broadcast(room);
+    return;
+  }
+
+  if (type === MSG.pick) {
+    const room = conn.room;
+    if (!room) return send(conn, MSG.refused, { error: "no-room" });
+    if (!isChampionId(message.champion)) return send(conn, MSG.refused, { error: "bad-champion" });
+    const result = pickChampion(room, conn.id, message.champion);
+    if (!result.ok) return send(conn, MSG.refused, { error: result.error });
     broadcast(room);
     return;
   }

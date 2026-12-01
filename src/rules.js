@@ -6,9 +6,10 @@
 // The board is not always nine cells: src/board.js owns the size, the win
 // length and the paper limit, and every step here reads them from the state.
 
-import { EMPTY, X, O, fullLine, winnerOf, emptyCells, boardScore } from "./score.js";
+import { EMPTY, X, O, fullLine, winnerOf, emptyCells, boardScore, scoreWith } from "./score.js";
 import { POWER_CHANCE, pickPower, resolvePower } from "./powers.js";
 import { boardOf, DEFAULT_BOARD, isBoardId } from "./board.js";
+import { passiveOf, normalizeChampion } from "./champions.js";
 
 export { EMPTY, X, O, winnerOf, emptyCells, fullLine, boardScore };
 export { boardOf, isBoardId };
@@ -23,6 +24,10 @@ export function other(side) {
 export function createGame(options = {}) {
   const id = options.boardId && isBoardId(options.boardId) ? options.boardId : DEFAULT_BOARD;
   const config = boardOf(id);
+  const champions = options.champions
+    ? { x: normalizeChampion(options.champions.x), o: normalizeChampion(options.champions.o) }
+    : null;
+  const battery = (side) => (passiveOf(champions, side) === "meterStart" ? 1 : 0);
   return {
     boardId: id,
     boardSize: config.size,
@@ -41,11 +46,27 @@ export function createGame(options = {}) {
     roll: null, // the power rolled on the current turn, if any
     hint: null, // the cell the NHÌN power points at, for this turn only
     meterThreshold: METER_THRESHOLD,
-    meters: { [X]: 0, [O]: 0 }, // banked TÍCH LUỸ charges, one meter per side
+    champions,
+    championUsed: champions ? { [X]: { firstRoll: false, shields: 1 }, [O]: { firstRoll: false, shields: 1 } } : null,
+    meters: { [X]: battery(X), [O]: battery(O) }, // banked TÍCH LUỸ charges, one meter per side
     tape: [], // newest last: {kind, side, power, outcome, effect, target}
     powers: [], // every power that fired this match: {side, power, outcome, family}
     lastEvent: null,
   };
+}
+
+function bestCellFor(board, side) {
+  let best = null;
+  let bestDelta = -Infinity;
+  const now = boardScore(board, side);
+  for (const index of emptyCells(board)) {
+    const delta = scoreWith(board, side, [[index, side]]) - now;
+    if (delta > bestDelta) {
+      bestDelta = delta;
+      best = index;
+    }
+  }
+  return best;
 }
 
 export function legalMoves(state) {
@@ -96,20 +117,47 @@ export function rollFor(state, rand = Math.random) {
   if (state.classic) {
     return { state: { ...state, roll: null }, power: null, reason: "classic" };
   }
+  const passive = passiveOf(state.champions, state.turn);
   if (state.silenced === state.turn) {
-    const next = pushTape({ ...state, silenced: null }, { kind: "silenced", cell: state.lastCell });
-    return { state: next, power: null, reason: "silenced" };
+    if (passive === "deaf") {
+      // NGƯỜI ĐIẾC: the silence is spent, and the roll still happens this turn.
+      const key = state.turn === X ? "x" : "o";
+      state = pushTape(
+        { ...state, silenced: null },
+        { kind: "champion", champion: state.champions[key], trigger: "deaf", side: state.turn }
+      );
+    } else {
+      const next = pushTape({ ...state, silenced: null }, { kind: "silenced", cell: state.lastCell });
+      return { state: next, power: null, reason: "silenced" };
+    }
   }
-  if (rand() >= POWER_CHANCE) {
-    const next = pushTape(state, { kind: "miss", cell: state.lastCell });
+  const used = state.championUsed;
+  const flags = used ? used[state.turn] : null;
+  const forced = passive === "firstRollHit" && flags && !flags.firstRoll;
+  let marks = state;
+  if (forced) {
+    marks = {
+      ...state,
+      championUsed: { ...used, [state.turn]: { ...flags, firstRoll: true } },
+    };
+    marks = pushTape(marks, {
+      kind: "champion",
+      champion: state.champions[state.turn === X ? "x" : "o"],
+      trigger: "printer",
+      side: state.turn,
+    });
+  }
+  const chance = passive === "chance" ? 0.68 : POWER_CHANCE;
+  if (!forced && rand() >= chance) {
+    const next = pushTape(marks, { kind: "miss", cell: marks.lastCell });
     return { state: next, power: null, reason: "miss" };
   }
-  const power = pickPower(state, rand);
+  const power = pickPower(marks, rand);
   if (!power) {
-    const next = pushTape(state, { kind: "miss", cell: state.lastCell });
+    const next = pushTape(marks, { kind: "miss", cell: marks.lastCell });
     return { state: next, power: null, reason: "miss" };
   }
-  return { state: { ...state, roll: power }, power, reason: "hit" };
+  return { state: { ...marks, roll: power }, power, reason: "hit" };
 }
 
 // Step 3. Resolve the rolled power on the board: a THI TRIỂN power acts now, a
@@ -117,9 +165,39 @@ export function rollFor(state, rand = Math.random) {
 export function applyPower(state, power) {
   if (!power) return { state, outcome: "none", cells: [] };
   const result = resolvePower(state, power);
+  // KHIÊN: the first mark a rival power would remove from its owner survives,
+  // once per match. The engine stays pure: the board is corrected here.
+  const victim = other(state.turn);
+  let championBoard = result.board;
+  let championUsed = state.championUsed;
+  let championLine = null;
+  if (
+    state.champions &&
+    passiveOf(state.champions, victim) === "shield" &&
+    state.championUsed &&
+    state.championUsed[victim].shields > 0 &&
+    (result.cells || []).some((cell) => cell.action === "clear" && state.board[cell.index] === victim)
+  ) {
+    const cleared = (result.cells || []).find(
+      (cell) => cell.action === "clear" && state.board[cell.index] === victim
+    );
+    championBoard = result.board.slice();
+    championBoard[cleared.index] = victim;
+    championUsed = {
+      ...state.championUsed,
+      [victim]: { ...state.championUsed[victim], shields: 0 },
+    };
+    championLine = {
+      kind: "champion",
+      champion: state.champions[victim === X ? "x" : "o"],
+      trigger: "shield",
+      side: victim,
+    };
+  }
   const next = {
     ...state,
-    board: result.board,
+    board: championBoard,
+    championUsed,
     hint: result.hint ?? null,
     skip: result.skip,
     silenced: result.silenced,
@@ -137,8 +215,7 @@ export function applyPower(state, power) {
       },
     ],
   };
-  return {
-    state: pushTape(next, {
+  const withPower = pushTape(next, {
       kind: "power",
       power,
       family: result.family ?? "cast",
@@ -152,7 +229,9 @@ export function applyPower(state, power) {
       target: result.target ?? null,
       from: result.from ?? null,
       to: result.to ?? null,
-    }),
+    });
+  return {
+    state: championLine ? pushTape(withPower, championLine) : withPower,
     outcome: result.outcome,
     cells: result.cells,
     family: result.family ?? "cast",
@@ -160,6 +239,28 @@ export function applyPower(state, power) {
 }
 
 // Step 4. Decide the match and hand the turn over.
+function withSeer(state, side) {
+  if (!state.champions || passiveOf(state.champions, side) !== "seer") return state;
+  const hint = bestCellFor(state.board, side);
+  if (hint === null) return state;
+  const key = side === X ? "x" : "o";
+  const used = state.championUsed ? state.championUsed[side] : null;
+  if (used && used.seerPrinted) return { ...state, hint };
+  const next = {
+    ...state,
+    hint,
+    championUsed: state.championUsed
+      ? { ...state.championUsed, [side]: { ...state.championUsed[side], seerPrinted: true } }
+      : state.championUsed,
+  };
+  return pushTape(next, {
+    kind: "champion",
+    champion: state.champions[key],
+    trigger: "seer",
+    side,
+  });
+}
+
 export function endTurn(state) {
   // A finished match does not end again and does not count another turn.
   if (state.over) return state;
@@ -192,6 +293,7 @@ export function endTurn(state) {
       { kind: "paper" }
     );
   }
+  const sideToHint = other(state.turn);
   const next = other(state.turn);
   if (state.skip === next) {
     return pushTape(
@@ -205,7 +307,7 @@ export function endTurn(state) {
       { kind: "skip", side: next }
     );
   }
-  return { ...state, turns, turn: next, lastEvent: { type: "turn", side: next } };
+  return withSeer({ ...state, turns, turn: next, lastEvent: { type: "turn", side: next } }, next);
 }
 
 // One whole turn in the order the screen plays it: place, roll, resolve, hand

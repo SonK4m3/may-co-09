@@ -6,6 +6,7 @@
 // come back to the same seat and the same match.
 
 import { createGame, playTurn } from "../src/rules.js";
+import { DEFAULT_CHAMPION, isChampionId, normalizeChampion } from "../src/champions.js";
 import { X, O } from "../src/score.js";
 import { randomCode, randomSeed, seedRand, validCell } from "../src/net/protocol.js";
 
@@ -17,6 +18,7 @@ export function createRoom({ code, seed, classic = false, boardId = "3x3", now =
     code,
     seed,
     boardId,
+    picks: { x: DEFAULT_CHAMPION, o: DEFAULT_CHAMPION },
     classic: Boolean(classic),
     seats: { x: null, o: null },
     tokens: { x: "", o: "" },
@@ -102,7 +104,7 @@ export function start(room) {
   if (!room) return { ok: false, error: "no-room" };
   if (room.started && !room.game.over) return { ok: false, error: "already-started" };
   if (!room.seats.x || !room.seats.o) return { ok: false, error: "waiting" };
-  room.game = createGame({ classic: room.classic, boardId: room.boardId });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
   room.rand = seedRand(room.seed);
   room.started = true;
   room.moves = 0;
@@ -110,6 +112,19 @@ export function start(room) {
   room.touched = Date.now();
   event(room, "started");
   return { ok: true };
+}
+
+// A pick belongs to a seat and locks when the match starts. A reconnect keeps
+// the pick because it lives on the room, not on the connection.
+export function pick(room, connId, championId) {
+  if (!room) return { ok: false, error: "no-room" };
+  const seat = seatOf(room, connId);
+  if (!seat) return { ok: false, error: "not-a-player" };
+  if (room.started) return { ok: false, error: "started" };
+  room.picks[seat] = normalizeChampion(championId);
+  room.touched = Date.now();
+  event(room, "picked", seat);
+  return { ok: true, seat, champion: room.picks[seat] };
 }
 
 export function applyMove(room, connId, cell) {
@@ -140,7 +155,7 @@ export function vote(room, connId) {
   if (room.votes.x && room.votes.o) {
     const seed = randomSeed();
     room.seed = seed;
-    room.game = createGame({ classic: room.classic, boardId: room.boardId });
+    room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
     room.rand = seedRand(seed);
     room.started = true;
     room.moves = 0;
@@ -155,7 +170,7 @@ export function vote(room, connId) {
 export function rematch(room, seed = room.seed) {
   if (!room) return { ok: false, error: "no-room" };
   room.seed = seed;
-  room.game = createGame({ classic: room.classic, boardId: room.boardId });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
   room.rand = seedRand(seed);
   room.started = true;
   room.moves = 0;
@@ -193,11 +208,14 @@ export function snapshot(room, seat = null) {
     seed: room.seed,
     classic: room.classic,
     started: room.started,
+    picks: { ...room.picks },
     seats: { x: Boolean(room.seats.x), o: Boolean(room.seats.o) },
     status: status(room),
     events: room.events.map((line) => ({ ...line })),
     game: {
       board: room.game.board.slice(),
+      champions: room.game.champions ? { ...room.game.champions } : null,
+      championUsed: room.game.championUsed ? JSON.parse(JSON.stringify(room.game.championUsed)) : null,
       turn: room.game.turn,
       over: room.game.over,
       winner: room.game.winner,

@@ -6,11 +6,13 @@
 
 import { KEYS, readJson, writeJson } from "./store.js";
 import { DEFAULT_BOARD, isBoardId } from "./board.js";
+import { DEFAULT_CHAMPION, isChampionId } from "./champions.js";
 
 export const DEFAULTS = {
   mode: "machine",
   level: "normal",
   boardId: DEFAULT_BOARD,
+  championId: DEFAULT_CHAMPION,
   theme: "night",
   sound: false,
   classic: false,
@@ -32,6 +34,7 @@ export function normalize(raw) {
   return {
     mode: pick(source.mode, MODES, DEFAULTS.mode),
     boardId: isBoardId(source.boardId) ? source.boardId : DEFAULTS.boardId,
+    championId: isChampionId(source.championId) ? source.championId : DEFAULTS.championId,
     level: pick(source.level, LEVELS, DEFAULTS.level),
     theme: pick(source.theme, THEMES, DEFAULTS.theme),
     sound: source.sound === true,

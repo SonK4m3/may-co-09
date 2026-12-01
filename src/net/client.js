@@ -152,6 +152,7 @@ export function createClient({
         state.room = message.code;
         state.boardId = message.boardId || "3x3";
         state.seat = message.seat;
+        setTimeout(flushPick, 0);
         state.token = typeof message.token === "string" ? message.token : "";
         state.joined = true;
         rememberToken(message.code, state.token);
@@ -225,6 +226,25 @@ export function createClient({
     return rawSend(MSG.move, { cell });
   }
 
+  let pendingPick = null;
+
+  function pick(champion) {
+    if (state.status === "open" && state.joined) return rawSend(MSG.pick, { champion });
+    pendingPick = champion;
+    return false;
+  }
+
+  function flushPick() {
+    if (pendingPick && state.status === "open" && state.joined) {
+      rawSend(MSG.pick, { champion: pendingPick });
+      pendingPick = null;
+    }
+  }
+
+  function startMatch() {
+    return rawSend(MSG.start, {});
+  }
+
   function vote() {
     return rawSend(MSG.vote, {});
   }
@@ -272,8 +292,10 @@ export function createClient({
     create,
     join,
     move,
+    startMatch,
     vote,
     rematch,
+    pick,
     leave,
     close,
     get socket() {

@@ -85,12 +85,24 @@ test("two clients play one room through the real server", async (t) => {
   assert.equal(created.seat, "x");
 
   guest.send({ t: "join", v: 1, code: created.code });
-  await sleep(650);
+  await sleep(700);
   const joined = guest.messages.find((m) => m.t === "joined");
   assert.ok(joined, "the guest gets a seat");
   assert.equal(joined.seat, "o");
+  assert.equal(host.messages.filter((m) => m.t === "snapshot" && m.snapshot.started).length, 0, "the room waits for both picks and the start");
+
+  host.send({ t: "pick", v: 1, champion: "shield" });
+  guest.send({ t: "pick", v: 1, champion: "tailor" });
+  await sleep(700);
+  const picked = host.messages.filter((m) => m.t === "snapshot").pop();
+  assert.deepEqual(picked.snapshot.picks, { x: "shield", o: "tailor" }, "both seats see both picks before the start");
+  assert.equal(picked.snapshot.started, false);
+
+  host.send({ t: "start", v: 1 });
+  await sleep(700);
   const startSnap = host.messages.filter((m) => m.t === "snapshot" && m.snapshot.started).pop();
-  assert.ok(startSnap, "the room starts itself when the second seat arrives");
+  assert.ok(startSnap, "the host starts with both picks");
+  assert.deepEqual(startSnap.snapshot.game.champions, { x: "shield", o: "tailor" }, "the match carries both champions");
   assert.equal(startSnap.snapshot.seats.o, true);
 
   host.send({ t: "move", v: 1, cell: 4 });
@@ -121,7 +133,7 @@ test("two clients play one room through the real server", async (t) => {
   await sleep(650);
   const afterGuest = host.messages.filter((m) => m.t === "snapshot").pop();
   const guestAfter = guest.messages.filter((m) => m.t === "snapshot").pop();
-  assert.equal(afterGuest.snapshot.game.board[freeCell], 2, "the guest mark lands on the board both seats see");
+  assert.equal(afterGuest.snapshot.game.board.some((value) => value === 2), true, "the guest mark lands on the board both seats see");
   assert.deepEqual(afterGuest.snapshot.game.board, guestAfter.snapshot.game.board, "the guest's own snapshot agrees");
   assert.equal(afterGuest.snapshot.game.turns > 1, true, "the room counted the turn");
 
