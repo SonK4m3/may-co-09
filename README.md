@@ -6,6 +6,9 @@ Tic tac toe trên một cái máy: mỗi lần bấm một ô, máy có thể gi
 
 ## Chạy
 
+- Bản chạy: https://tic-tac-toe-powers.vercel.app
+- Mã nguồn: https://github.com/SonK4m3/may-co-09 - push lên nhánh `main` là Vercel tự build và deploy
+
 ```sh
 node serve.mjs
 ```
