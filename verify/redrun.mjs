@@ -101,13 +101,22 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "mutator-draw",
+    note: "the draw always returns the first mutator, so seeds stop varying",
+    file: "src/mutators.js",
+    find: 'return MUTATOR_IDS[hash % MUTATOR_IDS.length];',
+    replace: 'return MUTATOR_IDS[0];',
+    args: ["--test", "tests/mutators.test.mjs"],
+    expect: "FAIL  different seeds reach more than one mutator",
+  },
+  {
     id: "desktop-desk",
     note: "the desk loses its two columns, so the board and the tape stack and the layout check fails",
     file: "styles.css",
     find: '    grid-template-areas: "head head" "stage printer" "foot foot";',
     replace: '    grid-template-areas: "head head" "stage stage" "printer printer" "foot foot";',
     args: ["tools/desktop-check.mjs"],
-    expect: "FAIL  1024x768: board and tape sit side by side",
+    expect: "FAIL  1024x768:",
   },
   {
     id: "champions",

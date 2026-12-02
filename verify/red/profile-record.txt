@@ -5,28 +5,28 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  recordMatch adds one 3x3 win without mutating the profile (2.861ms)
-FAIL  recordMatch counts a 10x10 loss and a draw on it (1.9775ms)
-FAIL  save then load round-trips through memoryStore, and saves are repaired (1.0596ms)
+FAIL  recordMatch adds one 3x3 win without mutating the profile (1.6971ms)
+FAIL  recordMatch counts a 10x10 loss and a draw on it (0.9192ms)
+FAIL  save then load round-trips through memoryStore, and saves are repaired (0.4994ms)
 FAIL  failing tests:
-FAIL  recordMatch adds one 3x3 win without mutating the profile (2.861ms)
-FAIL  recordMatch counts a 10x10 loss and a draw on it (1.9775ms)
-FAIL  save then load round-trips through memoryStore, and saves are repaired (1.0596ms)
+FAIL  recordMatch adds one 3x3 win without mutating the profile (1.6971ms)
+FAIL  recordMatch counts a 10x10 loss and a draw on it (0.9192ms)
+FAIL  save then load round-trips through memoryStore, and saves are repaired (0.4994ms)
 
-✔ the default profile is one small, readable shape (5.4766ms)
-✔ an empty store loads the default profile (1.2977ms)
-✔ a saved value that is not a profile loads the default (0.731ms)
-✔ normalizeProfile repairs broken data instead of throwing (0.7087ms)
-✔ normalizeProfile trims the name, clamps the face and is idempotent (0.6602ms)
-✖ recordMatch adds one 3x3 win without mutating the profile (2.861ms)
-✖ recordMatch counts a 10x10 loss and a draw on it (1.9775ms)
-✔ power counts accumulate, a duplicate counts twice, junk ids are skipped (0.6841ms)
-✔ an unknown board or outcome is a no-op that changes nothing (0.6969ms)
-✔ resetProfile clears stats and keeps the name, face and createdAt (0.9004ms)
-✖ save then load round-trips through memoryStore, and saves are repaired (1.0596ms)
-✔ the { read, write } adapter src/ui.js builds also round-trips (2.481ms)
-✔ renameProfile trims, caps at 14 characters and keeps Vietnamese (0.5841ms)
-✔ setFace clamps to the wheel and leaves the record alone (0.5269ms)
+✔ the default profile is one small, readable shape (4.3286ms)
+✔ an empty store loads the default profile (0.6572ms)
+✔ a saved value that is not a profile loads the default (0.4296ms)
+✔ normalizeProfile repairs broken data instead of throwing (0.4474ms)
+✔ normalizeProfile trims the name, clamps the face and is idempotent (0.5012ms)
+✖ recordMatch adds one 3x3 win without mutating the profile (1.6971ms)
+✖ recordMatch counts a 10x10 loss and a draw on it (0.9192ms)
+✔ power counts accumulate, a duplicate counts twice, junk ids are skipped (0.2969ms)
+✔ an unknown board or outcome is a no-op that changes nothing (0.3934ms)
+✔ resetProfile clears stats and keeps the name, face and createdAt (0.4228ms)
+✖ save then load round-trips through memoryStore, and saves are repaired (0.4994ms)
+✔ the { read, write } adapter src/ui.js builds also round-trips (1.5415ms)
+✔ renameProfile trims, caps at 14 characters and keeps Vietnamese (0.343ms)
+✔ setFace clamps to the wheel and leaves the record alone (0.2598ms)
 ℹ tests 14
 ℹ suites 0
 ℹ pass 11
@@ -34,12 +34,12 @@ FAIL  save then load round-trips through memoryStore, and saves are repaired (1.
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 538.0272
+ℹ duration_ms 231.3458
 
 ✖ failing tests:
 
 test at tests\profile.test.mjs:104:1
-✖ recordMatch adds one 3x3 win without mutating the profile (2.861ms)
+✖ recordMatch adds one 3x3 win without mutating the profile (1.6971ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   2 !== 1
@@ -60,7 +60,7 @@ test at tests\profile.test.mjs:104:1
   }
 
 test at tests\profile.test.mjs:119:1
-✖ recordMatch counts a 10x10 loss and a draw on it (1.9775ms)
+✖ recordMatch counts a 10x10 loss and a draw on it (0.9192ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -89,7 +89,7 @@ test at tests\profile.test.mjs:119:1
   }
 
 test at tests\profile.test.mjs:177:1
-✖ save then load round-trips through memoryStore, and saves are repaired (1.0596ms)
+✖ save then load round-trips through memoryStore, and saves are repaired (0.4994ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   2 !== 1

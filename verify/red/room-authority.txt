@@ -5,19 +5,19 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a move out of turn is refused and the board does not move (3.4037ms)
+FAIL  a move out of turn is refused and the board does not move (1.7128ms)
 FAIL  failing tests:
-FAIL  a move out of turn is refused and the board does not move (3.4037ms)
+FAIL  a move out of turn is refused and the board does not move (1.7128ms)
 
-✔ two seats join, and a third is refused (1.8766ms)
-✖ a move out of turn is refused and the board does not move (3.4037ms)
-✔ an occupied or out of range cell is refused (0.4382ms)
-✔ a full match ends inside the paper limit and both seats see the same board and tape (2.7787ms)
-✔ the same seed and the same moves print the same strips, every time (4.1969ms)
-✔ a classic room never rolls a power (1.3128ms)
-✔ a rematch clears the board and keeps the seats (0.7158ms)
-✔ a snapshot is plain JSON, so it can cross the wire (0.526ms)
-✔ a room code is four letters and a seed is a six digit number (0.6902ms)
+✔ two seats join, and a third is refused (0.9925ms)
+✖ a move out of turn is refused and the board does not move (1.7128ms)
+✔ an occupied or out of range cell is refused (0.2364ms)
+✔ a full match ends inside the paper limit and both seats see the same board and tape (1.8441ms)
+✔ the same seed and the same moves print the same strips, every time (1.6639ms)
+✔ a classic room never rolls a power (0.4647ms)
+✔ a rematch clears the board and keeps the seats (0.4258ms)
+✔ a snapshot is plain JSON, so it can cross the wire (0.3161ms)
+✔ a room code is four letters and a seed is a six digit number (0.3741ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 8
@@ -25,12 +25,12 @@ FAIL  a move out of turn is refused and the board does not move (3.4037ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 282.0494
+ℹ duration_ms 202.4369
 
 ✖ failing tests:
 
 test at tests\room.test.mjs:36:1
-✖ a move out of turn is refused and the board does not move (3.4037ms)
+✖ a move out of turn is refused and the board does not move (1.7128ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   true !== false

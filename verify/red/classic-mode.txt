@@ -5,15 +5,15 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a classic match never rolls a power, over 300 seeded matches (3.5549ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (0.492ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (3.0761ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3385ms)
 FAIL  failing tests:
-FAIL  a classic match never rolls a power, over 300 seeded matches (3.5549ms)
-FAIL  a roll asked of a classic state answers classic and changes nothing (0.492ms)
+FAIL  a classic match never rolls a power, over 300 seeded matches (3.0761ms)
+FAIL  a roll asked of a classic state answers classic and changes nothing (0.3385ms)
 
-✖ a classic match never rolls a power, over 300 seeded matches (3.5549ms)
-✔ the classic switch is not vacuous: a powered match does roll (10.4509ms)
-✖ a roll asked of a classic state answers classic and changes nothing (0.492ms)
+✖ a classic match never rolls a power, over 300 seeded matches (3.0761ms)
+✔ the classic switch is not vacuous: a powered match does roll (8.7229ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.3385ms)
 ℹ tests 3
 ℹ suites 0
 ℹ pass 1
@@ -21,12 +21,12 @@ FAIL  a roll asked of a classic state answers classic and changes nothing (0.492
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 199.0701
+ℹ duration_ms 156.9068
 
 ✖ failing tests:
 
 test at verify\classic.test.mjs:18:1
-✖ a classic match never rolls a power, over 300 seeded matches (3.5549ms)
+✖ a classic match never rolls a power, over 300 seeded matches (3.0761ms)
   AssertionError [ERR_ASSERTION]: seed 1 rolled a power in classic mode
   
   3 !== 0
@@ -45,7 +45,7 @@ test at verify\classic.test.mjs:18:1
   }
 
 test at verify\classic.test.mjs:50:1
-✖ a roll asked of a classic state answers classic and changes nothing (0.492ms)
+✖ a roll asked of a classic state answers classic and changes nothing (0.3385ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   'twin' !== null

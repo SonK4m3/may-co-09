@@ -1,0 +1,48 @@
+# seeded defect for mutator-draw
+# the draw always returns the first mutator, so seeds stop varying
+# file: src/mutators.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/mutators.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  different seeds reach more than one mutator (0.7449ms)
+FAIL  failing tests:
+FAIL  different seeds reach more than one mutator (0.7449ms)
+
+✔ six mutators, unique ids, a Vietnamese name and a one-line rule each (1.9331ms)
+✔ the same seed always draws the same mutator, and every draw is a real one (0.1922ms)
+✖ different seeds reach more than one mutator (0.7449ms)
+✔ a nonsense id is no mutator, never a crash (0.1313ms)
+✔ the blocked power is drawn from the seed and is a real power (0.1732ms)
+✔ the hash is a finite unsigned integer for any seed (0.1886ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.6776
+
+✖ failing tests:
+
+test at tests\mutators.test.mjs:39:1
+✖ different seeds reach more than one mutator (0.7449ms)
+  AssertionError [ERR_ASSERTION]: 40 seeds drew short-paper
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-mutator-draw/tests/mutators.test.mjs:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

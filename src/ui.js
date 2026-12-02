@@ -375,6 +375,7 @@ function applyRoom(snap) {
   game = roomState(snap);
   volumeHush();
   paintBoard();
+  syncTapeMutator();
   flushTape();
   paintStatus();
   paintOnline();
@@ -702,15 +703,33 @@ function emptyTapeEl() {
   return wrap;
 }
 
+function mutatorStrip(mutator) {
+  const first = document.createElement("div");
+  first.className = "strip strip--mutator";
+  first.dataset.mutator = mutator.id;
+  first.innerHTML = `<div class="strip__head"><span class="strip__name">${MUTATOR.label}</span><span class="strip__stamp">LUẬT VÁN</span></div><p class="strip__rule">${mutator.name} — ${mutator.rule}</p>`;
+  return first;
+}
+
+// The room changes the mutator under the same page, so the first tape line has
+// to follow the game, not only the first draw.
+function syncTapeMutator() {
+  const mutator = game.mutator || (matchMutator ? mutatorById(matchMutator) : null);
+  const current = dom.tape.querySelector(".strip--mutator");
+  if (!mutator) {
+    if (current) current.remove();
+    return;
+  }
+  if (current && current.dataset.mutator === mutator.id) return;
+  const first = mutatorStrip(mutator);
+  if (current) current.replaceWith(first);
+  else dom.tape.prepend(first);
+}
+
 function resetTape() {
   dom.tape.innerHTML = "";
   const mutator = game.mutator || (matchMutator ? mutatorById(matchMutator) : null);
-  if (mutator) {
-    const first = document.createElement("div");
-    first.className = "strip strip--mutator";
-    first.innerHTML = `<div class="strip__head"><span class="strip__name">${MUTATOR.label}</span><span class="strip__stamp">LUẬT VÁN</span></div><p class="strip__rule">${mutator.name} — ${mutator.rule}</p>`;
-    dom.tape.append(first);
-  }
+  if (mutator) dom.tape.append(mutatorStrip(mutator));
   dom.tape.append(emptyTapeEl());
   dom.tape.classList.add("is-empty");
   tapeRendered = 0;
