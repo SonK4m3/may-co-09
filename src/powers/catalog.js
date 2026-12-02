@@ -69,6 +69,7 @@ export function availablePowers(state) {
   const free = emptyCells(state.board).length;
   return POWER_ORDER.filter((id) => {
     const needs = POWER_BY_ID[id].needs;
+    if ((state.blockedPowers || []).includes(id)) return false;
     return needs.every((need) => {
       if (need === "always" || need === "meter") return true;
       if (need === "rivalMark") return rivalMarks > 0;

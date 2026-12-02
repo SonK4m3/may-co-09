@@ -10,6 +10,7 @@ import { EMPTY, X, O, fullLine, winnerOf, emptyCells, boardScore, scoreWith } fr
 import { POWER_CHANCE, pickPower, resolvePower } from "./powers.js";
 import { boardOf, DEFAULT_BOARD, isBoardId } from "./board.js";
 import { passiveOf, normalizeChampion } from "./champions.js";
+import { mutatorById, blockedPowerForSeed } from "./mutators.js";
 
 export { EMPTY, X, O, winnerOf, emptyCells, fullLine, boardScore };
 export { boardOf, isBoardId };
@@ -28,11 +29,21 @@ export function createGame(options = {}) {
     ? { x: normalizeChampion(options.champions.x), o: normalizeChampion(options.champions.o) }
     : null;
   const battery = (side) => (passiveOf(champions, side) === "meterStart" ? 1 : 0);
+  const mutator = options.mutator ? mutatorById(options.mutator) : null;
+  const effect = mutator ? mutator.apply : {};
+  const basePaper = config.paperTurns;
+  const paperLimit = effect.paperScale
+    ? Math.max(3, Math.round(basePaper * effect.paperScale))
+    : effect.paperBonus
+      ? basePaper + effect.paperBonus
+      : basePaper;
+  const seed = Number.isFinite(options.seed) ? options.seed : 0;
+  const blockedPowers = effect.blockCount ? [blockedPowerForSeed(seed, mutator.id)] : [];
   return {
     boardId: id,
     boardSize: config.size,
     winLength: config.win,
-    paperLimit: config.paperTurns,
+    paperLimit,
     classic: Boolean(options.classic),
     board: new Array(config.size * config.size).fill(EMPTY),
     turn: X,
@@ -45,10 +56,13 @@ export function createGame(options = {}) {
     turns: 0, // completed turns, capped by paperLimit
     roll: null, // the power rolled on the current turn, if any
     hint: null, // the cell the NHÌN power points at, for this turn only
-    meterThreshold: METER_THRESHOLD,
+    meterThreshold: effect.meterThreshold ?? METER_THRESHOLD,
+    powerChance: effect.chance ?? POWER_CHANCE,
+    blockedPowers,
+    mutator: mutator ? { id: mutator.id, name: mutator.name, rule: mutator.rule, short: mutator.short, changed: mutator.changed } : null,
     champions,
     championUsed: champions ? { [X]: { firstRoll: false, shields: 1 }, [O]: { firstRoll: false, shields: 1 } } : null,
-    meters: { [X]: battery(X), [O]: battery(O) }, // banked TÍCH LUỸ charges, one meter per side
+    meters: { [X]: battery(X) + (effect.meterStart ?? 0), [O]: battery(O) + (effect.meterStart ?? 0) }, // banked TÍCH LUỸ charges, one meter per side
     tape: [], // newest last: {kind, side, power, outcome, effect, target}
     powers: [], // every power that fired this match: {side, power, outcome, family}
     lastEvent: null,
@@ -147,7 +161,8 @@ export function rollFor(state, rand = Math.random) {
       side: state.turn,
     });
   }
-  const chance = passive === "chance" ? 0.68 : POWER_CHANCE;
+  const baseChance = Number.isFinite(state.powerChance) ? state.powerChance : POWER_CHANCE;
+  const chance = passive === "chance" ? Math.max(0.68, baseChance) : baseChance;
   if (!forced && rand() >= chance) {
     const next = pushTape(marks, { kind: "miss", cell: marks.lastCell });
     return { state: next, power: null, reason: "miss" };

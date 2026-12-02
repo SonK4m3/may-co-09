@@ -7,6 +7,7 @@
 
 import { createGame, playTurn } from "../src/rules.js";
 import { DEFAULT_CHAMPION, isChampionId, normalizeChampion } from "../src/champions.js";
+import { mutatorForSeed } from "../src/mutators.js";
 import { X, O } from "../src/score.js";
 import { randomCode, randomSeed, seedRand, validCell } from "../src/net/protocol.js";
 
@@ -22,7 +23,7 @@ export function createRoom({ code, seed, classic = false, boardId = "3x3", now =
     classic: Boolean(classic),
     seats: { x: null, o: null },
     tokens: { x: "", o: "" },
-    game: createGame({ classic, boardId }),
+    game: createGame({ classic, boardId, seed, mutator: mutatorForSeed(seed) }),
     rand: seedRand(seed),
     started: false,
     touched: now,
@@ -104,7 +105,7 @@ export function start(room) {
   if (!room) return { ok: false, error: "no-room" };
   if (room.started && !room.game.over) return { ok: false, error: "already-started" };
   if (!room.seats.x || !room.seats.o) return { ok: false, error: "waiting" };
-  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks }, seed: room.seed, mutator: mutatorForSeed(room.seed) });
   room.rand = seedRand(room.seed);
   room.started = true;
   room.moves = 0;
@@ -155,7 +156,7 @@ export function vote(room, connId) {
   if (room.votes.x && room.votes.o) {
     const seed = randomSeed();
     room.seed = seed;
-    room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
+    room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks }, seed, mutator: mutatorForSeed(seed) });
     room.rand = seedRand(seed);
     room.started = true;
     room.moves = 0;
@@ -170,7 +171,7 @@ export function vote(room, connId) {
 export function rematch(room, seed = room.seed) {
   if (!room) return { ok: false, error: "no-room" };
   room.seed = seed;
-  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks } });
+  room.game = createGame({ classic: room.classic, boardId: room.boardId, champions: { ...room.picks }, seed, mutator: mutatorForSeed(seed) });
   room.rand = seedRand(seed);
   room.started = true;
   room.moves = 0;
@@ -214,6 +215,11 @@ export function snapshot(room, seat = null) {
     events: room.events.map((line) => ({ ...line })),
     game: {
       board: room.game.board.slice(),
+      mutator: room.game.mutator ? { ...room.game.mutator } : null,
+      paperLimit: room.game.paperLimit,
+      meterThreshold: room.game.meterThreshold,
+      powerChance: room.game.powerChance,
+      blockedPowers: room.game.blockedPowers ? room.game.blockedPowers.slice() : [],
       champions: room.game.champions ? { ...room.game.champions } : null,
       championUsed: room.game.championUsed ? JSON.parse(JSON.stringify(room.game.championUsed)) : null,
       turn: room.game.turn,

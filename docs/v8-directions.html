@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>V8: Mutator thắng — so sánh 3 hướng mượn từ TFT</title>
+<style>
+  :root {
+    --bg: #121316;
+    --panel: #1a1c20;
+    --panel-2: #22252a;
+    --line: #34383f;
+    --ink: #ece7dc;
+    --mute: #9aa0a8;
+    --paper: #f2ecdf;
+    --paper-ink: #2b2a26;
+    --accent: #b6f23a;
+    --accent-soft: rgba(182, 242, 58, 0.14);
+    --warn: #ffb02e;
+    --mono: "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
+    --display: "Bahnschrift SemiBold", "Segoe UI", system-ui, sans-serif;
+    --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --r: 10px;
+    --gap: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 50% -10%, #1e2126, transparent 70%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 64px; }
+
+  /* ---------- hero ---------- */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding: 24px 0 40px; border-bottom: 1px solid var(--line); }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; margin: 0 0 14px; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4.2vw, 54px); line-height: 1.04; letter-spacing: -0.01em; margin: 0 0 16px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .deck { font-size: 17px; color: var(--mute); margin: 0; max-width: 46ch; }
+  .deck b { color: var(--ink); font-weight: 600; }
+
+  .matrix {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 20px 20px 16px;
+    box-shadow: 0 24px 60px -30px rgba(0,0,0,0.9);
+  }
+  .matrix__head { display: grid; grid-template-columns: 118px repeat(4, 1fr) 46px; gap: 8px; align-items: end; margin-bottom: 10px; }
+  .matrix__head span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--mute); text-transform: uppercase; }
+  .matrix__head span:last-child { text-align: right; }
+  .m-row { display: grid; grid-template-columns: 118px repeat(4, 1fr) 46px; gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .m-row:first-of-type { border-top: 0; }
+  .m-name { font-family: var(--display); font-size: 13px; letter-spacing: 0.04em; }
+  .m-name small { display: block; font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: 0.02em; margin-top: 2px; }
+  .m-dots { display: flex; gap: 4px; }
+  .m-dots i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+  .m-dots i.on { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(182,242,58,0.25); }
+  .m-score { font-family: var(--mono); font-size: 13px; text-align: right; color: var(--mute); }
+  .m-row--win .m-name { color: var(--accent); }
+  .m-row--win .m-score { color: var(--accent); }
+  .matrix figcaption { margin: 12px 0 0; font-size: 12px; color: var(--mute); font-family: var(--mono); letter-spacing: 0.02em; }
+
+  /* ---------- sections ---------- */
+  section { padding: 48px 0 0; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 2.6vw, 32px); margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--mute); font-size: 15px; margin: 0 0 24px; max-width: 70ch; }
+
+  .triad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .dir { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .dir--win { border-color: rgba(182,242,58,0.45); box-shadow: 0 0 0 1px rgba(182,242,58,0.12), 0 30px 60px -40px rgba(182,242,58,0.25); }
+  .dir__tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; color: var(--mute); text-transform: uppercase; }
+  .dir--win .dir__tag { color: var(--accent); }
+  .dir h3 { font-family: var(--display); font-size: 19px; margin: 0; }
+  .dir p { margin: 0; font-size: 14px; color: var(--mute); }
+  .flow { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+  .flow__step { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink); }
+  .flow__step b { font-family: var(--mono); font-size: 10px; color: var(--accent); border: 1px solid var(--line); border-radius: 3px; padding: 2px 5px; min-width: 44px; text-align: center; }
+  .flow__arrow { color: var(--mute); font-size: 11px; padding-left: 58px; }
+
+  .costs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+  .cost { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; }
+  .cost__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .cost__head h3 { font-family: var(--display); font-size: 16px; margin: 0; }
+  .cost__days { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--mono); font-size: 11px; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; }
+  .chip--new { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .chip--net { border-color: var(--warn); color: var(--warn); }
+  .cost p { margin: 12px 0 0; font-size: 13px; color: var(--mute); }
+
+  .ticket-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+  .ticket {
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: 6px;
+    padding: 18px 18px 16px;
+    font-family: var(--mono);
+    position: relative;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,0.85);
+    background-image: repeating-linear-gradient(0deg, rgba(80,66,45,0.05) 0 1px, transparent 1px 18px);
+  }
+  .ticket__top { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.14em; border-bottom: 1px dashed #b9b0a0; padding-bottom: 8px; }
+  .ticket h3 { margin: 12px 0 4px; font-family: var(--display); font-size: 18px; letter-spacing: 0.02em; }
+  .ticket__seed { font-size: 10px; color: #6d665a; margin: 0 0 14px; }
+  .mut { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px dashed #b9b0a0; font-size: 12px; }
+  .mut b { font-size: 11px; letter-spacing: 0.06em; }
+  .mut span { color: #55503f; text-align: right; max-width: 58%; }
+  .ticket__foot { border-top: 1px dashed #b9b0a0; margin-top: 10px; padding-top: 8px; font-size: 10px; color: #6d665a; display: flex; justify-content: space-between; }
+  .notes { display: flex; flex-direction: column; gap: 12px; }
+  .note { display: flex; gap: 10px; font-size: 14px; color: var(--ink); }
+  .note b { font-family: var(--mono); color: var(--accent); font-size: 12px; padding-top: 2px; }
+  .note span { color: var(--mute); }
+
+  .road { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); counter-reset: v; }
+  .road li { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 18px 18px 54px; }
+  .road li::before {
+    counter-increment: v; content: "V" counter(v);
+    position: absolute; left: 16px; top: 16px;
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px;
+  }
+  .road h3 { font-family: var(--display); font-size: 16px; margin: 0 0 4px; }
+  .road p { margin: 0; font-size: 13px; color: var(--mute); }
+  .road .eta { font-family: var(--mono); font-size: 11px; color: var(--accent); display: block; margin-top: 8px; }
+
+  footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 12px; color: var(--mute); }
+  footer a { color: var(--mute); text-decoration-color: var(--line); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  summary:hover { color: var(--ink); }
+  details p, details li { font-size: 12.5px; color: var(--mute); }
+  details ul { padding-left: 18px; }
+
+  .tip { position: relative; }
+  .tip > button {
+    all: unset; cursor: help;
+    border-bottom: 1px dotted var(--line);
+    color: inherit;
+  }
+  .tip > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  .tip__body {
+    position: absolute; z-index: 5; bottom: calc(100% + 8px); right: 0; left: auto;
+    width: min(300px, calc(100vw - 44px));
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px 12px; font-size: 12px; line-height: 1.45; color: var(--ink);
+    box-shadow: 0 18px 40px -20px rgba(0,0,0,0.9);
+    opacity: 0; pointer-events: none; transform: translateY(4px);
+    transition: opacity 120ms ease, transform 120ms ease;
+  }
+  .tip:hover .tip__body, .tip:focus-within .tip__body { opacity: 1; pointer-events: auto; transform: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding-bottom: 28px; }
+    .matrix { padding: 16px 14px 12px; }
+    .matrix__head { display: none; }
+    .m-row { grid-template-columns: repeat(4, minmax(0, 1fr)) 42px; gap: 6px; row-gap: 4px; }
+    .m-name { grid-column: 1 / -1; }
+    .m-score { grid-column: 5; grid-row: 1; align-self: start; }
+    .triad, .costs, .road { grid-template-columns: 1fr; }
+    .ticket-wrap { grid-template-columns: 1fr; }
+    main { padding: 24px 18px 48px; }
+    h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div>
+      <p class="kicker">MÁY CỜ 09 · hướng V8 · so sánh 3 cơ chế mượn từ TFT</p>
+      <h1>Mutator kiểu Galaxies thắng: <em>đổi ván rõ nhất, sửa ít nhất.</em></h1>
+      <p class="deck">Ba hướng: <b>đổi luật mỗi ván</b> (Galaxies/Portals), <b>mua hiệu ứng bằng điện</b> (Charms/Wisps), <b>nhiệm vụ mở nội tại</b> (Prismatic Quests). Chấm theo bốn tiêu chí của repo này.</p>
+    </div>
+    <figure class="matrix" style="margin:0">
+      <div class="matrix__head" aria-hidden="true">
+        <span>Hướng</span><span>Rẻ</span><span>Rõ</span><span>Lặp lại</span><span>Hợp</span><span>Tổng</span>
+      </div>
+      <div class="m-row m-row--win">
+        <div class="m-name">Mutator<small>Galaxies · Portals</small></div>
+        <div class="m-dots" aria-label="3 trên 3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="m-dots" aria-label="3 trên 3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="m-dots" aria-label="3 trên 3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-score">11/12</div>
+      </div>
+      <div class="m-row">
+        <div class="m-name">Charm<small>mua bằng điện</small></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-dots" aria-label="3 trên 3"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-score">9/12</div>
+      </div>
+      <div class="m-row">
+        <div class="m-name">Quest<small>nhiệm vụ nội tại</small></div>
+        <div class="m-dots" aria-label="1 trên 3"><i class="on"></i><i></i><i></i></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-dots" aria-label="2 trên 3"><i class="on"></i><i class="on"></i><i></i></div>
+        <div class="m-dots" aria-label="1 trên 3"><i class="on"></i><i></i><i></i></div>
+        <div class="m-score">6/12</div>
+      </div>
+      <figcaption>Rẻ = ít file phải sửa · Rõ = người chơi hiểu ngay trong 1 lượt · Lặp lại = mỗi ván khác nhau · Hợp = khớp rules/powers/rooms hiện có. Tự chấm, ước lượng.</figcaption>
+    </figure>
+  </header>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">Ba hướng, ba kiểu đổi ván</h2>
+    <p class="sub">Mỗi hướng lấy một cơ chế đã được TFT chứng minh qua nhiều set, rồi thu về đúng một dòng luật trong MÁY CỜ 09.</p>
+    <div class="triad">
+      <article class="dir dir--win">
+        <span class="dir__tag">Galaxies (Set 3) → V8</span>
+        <h3>Đổi luật mỗi ván</h3>
+        <p>Ván bốc 1 luật đột biến in trên vé: 9 lượt giấy, +1 điện đầu ván, cấm 1 quyền năng, 10x10 mặc định. Cả hai chịu cùng luật, seed theo ngày.</p>
+        <div class="flow">
+          <div class="flow__step"><b>SEED</b> ngày → bốc luật</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>VÉ</b> in luật cạnh mã ván</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>RULES</b> áp lên createGame</div>
+        </div>
+      </article>
+      <article class="dir">
+        <span class="dir__tag">Charms (Set 12) · Wisps (Set 18)</span>
+        <h3>Mua hiệu ứng bằng điện</h3>
+        <p>Điện dư của <span class="tip"><button type="button" aria-describedby="tip-meter">TÍCH LUỸ</button><span class="tip__body" id="tip-meter" role="tooltip">Đồng hồ đã có từ V5: mỗi lần gieo quyền năng TÍCH LUỸ cộng điện, đủ 3 thì nổ. Ở hướng Charm, điện dư thành tiền mua hiệu ứng.</span></span> thành tiền: mua 1 hiệu ứng một lần (đổi quân, thêm lượt, mở ô) trước khi đánh. Thêm một lớp quyết định mỗi lượt.</p>
+        <div class="flow">
+          <div class="flow__step"><b>ĐIỆN</b> dư từ meter</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>SHOP</b> 2 hiệu ứng mỗi lượt</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>RULES</b> trừ điện + hiệu ứng</div>
+        </div>
+      </article>
+      <article class="dir">
+        <span class="dir__tag">Prismatic Quests (Set 19)</span>
+        <h3>Nhiệm vụ mở nội tại</h3>
+        <p>Mỗi champion có 1 nhiệm vụ nhỏ (thắng bằng TÍCH LUỸ, thắng trên 10x10). Hoàn thành thì nội tại mạnh lên — mục tiêu dài hơi cho profile.</p>
+        <div class="flow">
+          <div class="flow__step"><b>PICK</b> champion + nhiệm vụ</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>ĐIỀU KIỆN</b> đếm trong ván</div>
+          <div class="flow__arrow">↓</div>
+          <div class="flow__step"><b>PROFILE</b> mở nội tại cấp 2</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Cái gì phải sửa</h2>
+    <p class="sub">Số file ước lượng từ repo hiện tại: rules.js, ui.js, server/room + protocol, và bộ test tương ứng.</p>
+    <div class="costs">
+      <article class="cost">
+        <div class="cost__head"><h3>Mutator</h3><span class="cost__days">~1 ngày · 3 file</span></div>
+        <div class="chips">
+          <span class="chip chip--new">src/mutators.js</span>
+          <span class="chip">src/rules.js</span>
+          <span class="chip">src/ui.js</span>
+          <span class="chip">tests/…</span>
+        </div>
+        <p>Không chạm server: vé và seed phát theo ván, online chỉ cần gửi seed sẵn có.</p>
+      </article>
+      <article class="cost">
+        <div class="cost__head"><h3>Charm</h3><span class="cost__days">~2–3 ngày · 5 file</span></div>
+        <div class="chips">
+          <span class="chip chip--new">src/shop.js</span>
+          <span class="chip">src/rules.js</span>
+          <span class="chip">src/ui.js</span>
+          <span class="chip chip--net">protocol</span>
+          <span class="chip chip--net">server/room</span>
+        </div>
+        <p>Hiệu ứng mua được là trạng thái mới: phải đồng bộ ý định mua giữa hai ghế, chống mua 2 lần.</p>
+      </article>
+      <article class="cost">
+        <div class="cost__head"><h3>Quest</h3><span class="cost__days">~4–5 ngày · 6+ file</span></div>
+        <div class="chips">
+          <span class="chip chip--new">src/quests.js</span>
+          <span class="chip">src/champions.js</span>
+          <span class="chip">src/rules.js</span>
+          <span class="chip">src/profile.js</span>
+          <span class="chip chip--net">protocol</span>
+          <span class="chip">src/ui.js</span>
+        </div>
+        <p>Đếm điều kiện trong ván, mở khoá vĩnh viễn trong profile, cân bằng lại 6 champion — nặng nhất.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">Ván đầu tiên nếu chọn Mutator</h2>
+    <p class="sub">Một vé, một luật, in ngay cạnh mã ván — không thêm màn hình nào.</p>
+    <div class="ticket-wrap">
+      <figure class="ticket" style="margin:0">
+        <div class="ticket__top"><span>VÉ VÁN</span><span>MÃ 7K2Q</span></div>
+        <h3>GIẤY NGẮN</h3>
+        <p class="ticket__seed">SEED 2026-12-02 · LUẬT BỐC THEO NGÀY</p>
+        <div class="mut"><b>LƯỢT GIẤY</b><span>9 lượt thay vì 12</span></div>
+        <div class="mut"><b>ĐIỆN ĐẦU</b><span>cả hai bắt đầu với 1 điện</span></div>
+        <div class="mut"><b>CẤM</b><span>NỔ KÉP không xuất hiện ván này</span></div>
+        <div class="ticket__foot"><span>ĐÃ IN LÚC 09:41</span><span>MÁY CỜ 09</span></div>
+      </figure>
+      <div class="notes">
+        <div class="note"><b>01</b><span>Vé dùng đúng khung mã ván sẵn có — không thêm route, không thêm màn hình.</span></div>
+        <div class="note"><b>02</b><span>Luật bốc từ seed ngày, nên offline và online xem cùng một vé.</span></div>
+        <div class="note"><b>03</b><span>Cân bằng rẻ: mỗi luật chỉ đổi con số đã có (lượt giấy, điện đầu, trọng số quyền năng).</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">Lộ trình nếu đồng ý</h2>
+    <p class="sub">Làm lần lượt, mỗi bước phải tự đứng được một mình.</p>
+    <ol class="road">
+      <li><h3>Mutator</h3><p>6 luật đột biến + vé + seed theo ngày.</p><span class="eta">~1 ngày</span></li>
+      <li><h3>Charm bằng điện</h3><p>Điện dư thành tiền, 2 hiệu ứng mỗi lượt, đồng bộ online.</p><span class="eta">~2–3 ngày sau khi V8 ổn</span></li>
+      <li><h3>Quest champion</h3><p>Nhiệm vụ + mở nội tại cấp 2 trong profile.</p><span class="eta">~4–5 ngày sau khi V9 ổn</span></li>
+    </ol>
+  </section>
+
+  <footer>
+    <p><b>Nguồn TFT:</b> <a href="https://riotupdates.com/teamfight-tactics/mechanics/">Riot Updates — TFT Set Mechanics (Set 1–18)</a> · <a href="https://senseos.gg/guides/tft/sets-in-order/">SenseOS — Every TFT set in order</a> · <a href="https://senseos.gg/guides/tft/prismatic-quests/">SenseOS — Prismatic Quests (Set 19)</a> · <a href="https://teamfighttactics.leagueoflegends.com/en-us/news/media/tft-set-19-prismatic-tour-overview/">Riot — Set 19 Prismatic Tour overview</a>.</p>
+    <details>
+      <summary>Ước lượng và điều chưa kiểm chứng (bấm để mở)</summary>
+      <ul>
+        <li>Chấm điểm 11/9/6 và số ngày là ước lượng kỹ thuật của người viết, chưa đo bằng lần build thật.</li>
+        <li>Số file dựa trên cấu trúc repo tại commit V7; mutator có thể cần thêm file nếu luật chạm server (ví dụ đổi luật giữa phòng).</li>
+        <li>TFT facts lấy từ các nguồn ghi ngày 19–20/11/2026; Set 19 live theo Riot overview ngày 2/12/2026 (giờ Mỹ).</li>
+      </ul>
+    </details>
+  </footer>
+</main>
+</body>
+</html>

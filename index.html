@@ -46,6 +46,11 @@
         </header>
 
         <section class="stage" aria-label="Bàn cờ">
+          <button type="button" class="mutator" id="mutatorBtn" title="Luật của ván này">
+            <span class="mutator__k">VÉ VÁN</span>
+            <span class="mutator__name" id="mutatorName">—</span>
+            <span class="mutator__rule" id="mutatorRule"></span>
+          </button>
           <div class="bezel" id="bezel">
             <div class="board" id="board" role="group" aria-label="Bàn cờ ba nhân ba"></div>
             <div class="scan" id="scan" aria-hidden="true"><i></i></div>
@@ -102,6 +107,7 @@
 
     <dialog class="sheet" id="rulesDialog" aria-labelledby="rulesTitle">
       <h2 class="sheet__title" id="rulesTitle">LUẬT MÁY</h2>
+      <section class="sheet__mutator" id="mutatorBlock" hidden></section>
       <p class="sheet__codex" id="codexLine" hidden></p>
       <div class="sheet__profile" id="profileBlock"></div>
       <div class="sheet__settings" id="settingsBlock"></div>

@@ -33,8 +33,9 @@ import { mulberry32, randomSeed, seedFromSearch, todaySeed, linkForSeed, labelFo
 import * as codex from "./codex.js";
 import { POWER_ORDER, FAMILY_LABELS } from "./powers.js";
 import { CHAMPIONS, DEFAULT_CHAMPION, championById } from "./champions.js";
+import { MUTATORS, mutatorForSeed, mutatorById } from "./mutators.js";
 import * as profileStore from "./profile.js";
-import { PROFILE, BOARD, EFFECT, CHAMPION } from "./copy.js";
+import { PROFILE, BOARD, EFFECT, CHAMPION, MUTATOR } from "./copy.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
 import { browserStore, readJson, writeJson, KEYS } from "./store.js";
 import { loadSettings, saveSettings as persistSettings, applyTheme, socketUrl } from "./settings.js";
@@ -87,6 +88,10 @@ const dom = {
   tallyLoss: $("#tallyLoss"),
   tallyDraw: $("#tallyDraw"),
   newBtn: $("#newBtn"),
+  mutatorBtn: $("#mutatorBtn"),
+  mutatorName: $("#mutatorName"),
+  mutatorRule: $("#mutatorRule"),
+  mutatorBlock: $("#mutatorBlock"),
   championChip: $("#championChip"),
   championChipName: $("#championChipName"),
   modeSwitch: $("#modeSwitch"),
@@ -191,6 +196,27 @@ let onlineSnap = null;
 let onlinePickRoom = "";
 let onlineAutoTried = false;
 
+let matchMutator = null;
+let matchDrawSeed = 0;
+
+// The draw: one mutator per match, from the match seed, kept for the whole match.
+function drawMutator(seed) {
+  matchDrawSeed = Number.isFinite(seed) ? seed : randomSeed();
+  matchMutator = mutatorForSeed(matchDrawSeed);
+  return { mutator: matchMutator, seed: matchDrawSeed };
+}
+
+function paintMutator() {
+  const mutator = game.mutator || (matchMutator ? mutatorById(matchMutator) : null);
+  if (!dom.mutatorBtn) return;
+  dom.mutatorBtn.hidden = !mutator;
+  if (!mutator) return;
+  dom.mutatorName.textContent = mutator.name;
+  dom.mutatorRule.textContent = mutator.short || mutator.rule;
+  dom.mutatorBtn.title = mutator.rule;
+  dom.mutatorBtn.classList.toggle("is-on", Boolean(game.mutator));
+}
+
 function roomState(snap) {
   const g = snap.game;
   const size = Math.round(Math.sqrt(g.board.length));
@@ -198,7 +224,12 @@ function roomState(snap) {
     boardId: snap.boardId || (size === 10 ? "10x10" : "3x3"),
     boardSize: size,
     winLength: size === 10 ? 4 : 3,
-    paperLimit: size === 10 ? 40 : 12,
+    paperLimit: g.paperLimit ?? (size === 10 ? 40 : 12),
+    meterThreshold: g.meterThreshold ?? 3,
+    powerChance: g.powerChance ?? 0.6,
+    blockedPowers: g.blockedPowers ? g.blockedPowers.slice() : [],
+    mutator: g.mutator ? { ...g.mutator } : null,
+    meters: g.meters ? { ...g.meters } : { [X]: 0, [O]: 0 },
     classic: Boolean(g.classic),
     board: g.board.slice(),
     turn: g.turn,
@@ -482,10 +513,13 @@ async function openOnline() {
   const asked = new URLSearchParams(location.search).get("board");
   if (asked === "10x10" || asked === "3x3") settings.boardId = asked;
 }
+const bootDraw = drawMutator(hasSeed ? matchSeed : randomSeed());
 let game = createGame({
   classic: settings.classic,
   boardId: settings.boardId,
   champions: { x: settings.championId, o: DEFAULT_CHAMPION },
+  mutator: bootDraw.mutator,
+  seed: bootDraw.seed,
 });
 let mode = settings.mode;
 let level = settings.level;
@@ -584,6 +618,7 @@ function paintBoard({ placed = null } = {}) {
   // MẮT THẦN and NHÌN keep one cell lit for the whole turn, so the hint is part
   // of the board paint and not a one-off animation.
   cellsDom.forEach((cell) => cell.classList.toggle("is-hint", game.hint === Number(cell.dataset.cell) && !game.over));
+  paintMutator();
   paintChampionChip();
   paintStatus();
 }
@@ -669,6 +704,13 @@ function emptyTapeEl() {
 
 function resetTape() {
   dom.tape.innerHTML = "";
+  const mutator = game.mutator || (matchMutator ? mutatorById(matchMutator) : null);
+  if (mutator) {
+    const first = document.createElement("div");
+    first.className = "strip strip--mutator";
+    first.innerHTML = `<div class="strip__head"><span class="strip__name">${MUTATOR.label}</span><span class="strip__stamp">LUẬT VÁN</span></div><p class="strip__rule">${mutator.name} — ${mutator.rule}</p>`;
+    dom.tape.append(first);
+  }
   dom.tape.append(emptyTapeEl());
   dom.tape.classList.add("is-empty");
   tapeRendered = 0;
@@ -1103,10 +1145,13 @@ function resetMatch() {
     clearTimeout(receiptTimer);
     receiptTimer = null;
   }
+  const draw = drawMutator(hasSeed ? matchSeed : randomSeed());
   game = createGame({
     classic: settings.classic,
     boardId: settings.boardId,
     champions: { x: settings.championId || DEFAULT_CHAMPION, o: DEFAULT_CHAMPION },
+    mutator: draw.mutator,
+    seed: draw.seed,
   });
   profileRecorded = false;
   setBusy(false);
@@ -1143,7 +1188,20 @@ function fillRules() {
   }
   paintCodex();
   fillSettings();
-  [RULES.odds(POWER_CHANCE), RULES.paper(MAX_TURNS), RULES.keys].forEach((line) => {
+  if (dom.mutatorBlock) {
+    const current = game.mutator;
+    dom.mutatorBlock.hidden = !current;
+    if (current) {
+      dom.mutatorBlock.innerHTML =
+        `<h3>${MUTATOR.current} · ${current.name}</h3><p>${current.rule}</p>` +
+        `<p>${MUTATOR.note}</p>` +
+        `<ul class="mutator-list">${MUTATORS.map(
+          (mutator) =>
+            `<li class="${current.id === mutator.id ? "is-now" : ""}"><span>${mutator.name}</span><span>${mutator.short || mutator.rule}</span></li>`
+        ).join("")}</ul>`;
+    }
+  }
+  [RULES.odds(game.powerChance ?? POWER_CHANCE), RULES.paper(game.paperLimit ?? MAX_TURNS), `ĐIỆN TÍCH LUỸ: đủ ${game.meterThreshold ?? 3} thì nổ.`, RULES.keys].forEach((line) => {
     const li = document.createElement("li");
     li.textContent = line;
     dom.rulesNotes.append(li);
@@ -1372,6 +1430,13 @@ if (dom.onlineBtn) {
 
 if (dom.championChip) {
   dom.championChip.addEventListener("click", () => {
+    fillRules();
+    dom.rulesDialog.showModal();
+  });
+}
+
+if (dom.mutatorBtn) {
+  dom.mutatorBtn.addEventListener("click", () => {
     fillRules();
     dom.rulesDialog.showModal();
   });
