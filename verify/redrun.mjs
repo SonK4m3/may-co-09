@@ -101,6 +101,15 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "desktop-desk",
+    note: "the desk loses its two columns, so the board and the tape stack and the layout check fails",
+    file: "styles.css",
+    find: '    grid-template-areas: "head head" "stage printer" "foot foot";',
+    replace: '    grid-template-areas: "head head" "stage stage" "printer printer" "foot foot";',
+    args: ["tools/desktop-check.mjs"],
+    expect: "FAIL  1024x768: board and tape sit side by side",
+  },
+  {
     id: "champions",
     note: "a champion loses its own passive, so two champions share one and the table is no longer six distinct passives",
     file: "src/champions.js",

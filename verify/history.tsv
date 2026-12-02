@@ -322,3 +322,9 @@ ts	id	event	commit	hash	note	result
 2026-12-01T18:19:56Z	champions	run	1d78de0	a9357479feba24f6	exit 0, 0.6 s	holds
 2026-12-01T18:19:57Z	champions	sync	1d78de0	a9357479feba24f6	V6: the champion passives were added inside the already-tested steps; every row was read again against the new code at a 2500 state bound	holds
 2026-12-01T18:19:57Z	board-legal	run	1d78de0	29561763fe557320	exit 0, 21.9 s	holds
+2026-12-02T03:02:23Z	desktop-desk	add	3a64113	decbf2f1f325df2d	At desk widths the board and the tape are visible together with no horizontal overflow and no scroll, hover and focus are visible, and the keyboard can play a turn; the phone matrix stays at 0 broken and 0 weak.	unchecked
+2026-12-02T03:07:46Z	desktop-desk	run	3a64113	decbf2f1f325df2d	exit 0, 10.4 s	holds
+2026-12-02T03:07:57Z	desktop-desk	sync	3a64113	decbf2f1f325df2d	V7: the desk layout, the keyboard and focus are new; the row was read against the browser check at four desk widths	holds
+2026-12-02T03:07:57Z	desktop-desk	run	3a64113	decbf2f1f325df2d	exit 0, 9.4 s	holds
+2026-12-02T03:08:44Z	desktop-desk	run	3a64113	decbf2f1f325df2d	exit 0, 13 s	holds
+2026-12-02T03:09:39Z	desktop-desk	run	3a64113	decbf2f1f325df2d	exit 0, 13 s	holds

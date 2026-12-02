@@ -5,33 +5,33 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a 10x10 game starts with a hundred cells and the big rules (4.5213ms)
-FAIL  each board carries its id, size, win length and paper limit (9.7318ms)
-FAIL  cell counts, win lengths and paper limits are the board numbers (1.0894ms)
+FAIL  a 10x10 game starts with a hundred cells and the big rules (5.2115ms)
+FAIL  each board carries its id, size, win length and paper limit (10.743ms)
+FAIL  cell counts, win lengths and paper limits are the board numbers (1.1951ms)
 FAIL  failing tests:
-FAIL  a 10x10 game starts with a hundred cells and the big rules (4.5213ms)
-FAIL  each board carries its id, size, win length and paper limit (9.7318ms)
-FAIL  cell counts, win lengths and paper limits are the board numbers (1.0894ms)
+FAIL  a 10x10 game starts with a hundred cells and the big rules (5.2115ms)
+FAIL  each board carries its id, size, win length and paper limit (10.743ms)
+FAIL  cell counts, win lengths and paper limits are the board numbers (1.1951ms)
 
-✖ a 10x10 game starts with a hundred cells and the big rules (4.5213ms)
-✔ the 3x3 game keeps its old numbers (0.39ms)
-✔ four in a row wins on the big board and three does not (0.712ms)
-✔ a 10x10 match ends inside the paper limit (28.6378ms)
-✔ the machine plays a legal move on the big board quickly (5.4222ms)
-✔ the machine takes an immediate win on the big board (0.5173ms)
-✔ the board module and the rules agree on every size (0.5144ms)
-✖ each board carries its id, size, win length and paper limit (9.7318ms)
-✔ the default board names a real board (0.7199ms)
-✔ boardOf returns the canonical object and throws on nonsense (1.6475ms)
-✔ isBoardId accepts only the two real ids (0.4192ms)
-✔ 3x3 exposes the eight classic lines in the historic order (1.2296ms)
-✔ 10x10 lines match an independent brute-force enumeration (16.5673ms)
-✔ every cell on both boards lies in at least one winning line (0.9915ms)
-✔ linesThrough returns exactly the winning lines that contain the cell (2.2537ms)
-✖ cell counts, win lengths and paper limits are the board numbers (1.0894ms)
-✔ rowCol maps a cell index to its row and column (1.5931ms)
-✔ winning lines are memoised per board id and read-only (0.756ms)
-✔ board helpers reject a raw id instead of guessing a board (0.8933ms)
+✖ a 10x10 game starts with a hundred cells and the big rules (5.2115ms)
+✔ the 3x3 game keeps its old numbers (0.5844ms)
+✔ four in a row wins on the big board and three does not (1.192ms)
+✔ a 10x10 match ends inside the paper limit (29.1706ms)
+✔ the machine plays a legal move on the big board quickly (7.0293ms)
+✔ the machine takes an immediate win on the big board (0.6223ms)
+✔ the board module and the rules agree on every size (0.5479ms)
+✖ each board carries its id, size, win length and paper limit (10.743ms)
+✔ the default board names a real board (1.1873ms)
+✔ boardOf returns the canonical object and throws on nonsense (2.5102ms)
+✔ isBoardId accepts only the two real ids (0.6132ms)
+✔ 3x3 exposes the eight classic lines in the historic order (1.1735ms)
+✔ 10x10 lines match an independent brute-force enumeration (25.2055ms)
+✔ every cell on both boards lies in at least one winning line (0.8581ms)
+✔ linesThrough returns exactly the winning lines that contain the cell (2.827ms)
+✖ cell counts, win lengths and paper limits are the board numbers (1.1951ms)
+✔ rowCol maps a cell index to its row and column (1.8072ms)
+✔ winning lines are memoised per board id and read-only (0.8901ms)
+✔ board helpers reject a raw id instead of guessing a board (1.0467ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 16
@@ -39,12 +39,12 @@ FAIL  cell counts, win lengths and paper limits are the board numbers (1.0894ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 510.616
+ℹ duration_ms 769.0113
 
 ✖ failing tests:
 
 test at tests\board-rules.test.mjs:19:1
-✖ a 10x10 game starts with a hundred cells and the big rules (4.5213ms)
+✖ a 10x10 game starts with a hundred cells and the big rules (5.2115ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   12 !== 40
@@ -63,7 +63,7 @@ test at tests\board-rules.test.mjs:19:1
   }
 
 test at tests\board.test.mjs:67:1
-✖ each board carries its id, size, win length and paper limit (9.7318ms)
+✖ each board carries its id, size, win length and paper limit (10.743ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -89,7 +89,7 @@ test at tests\board.test.mjs:67:1
   }
 
 test at tests\board.test.mjs:208:1
-✖ cell counts, win lengths and paper limits are the board numbers (1.0894ms)
+✖ cell counts, win lengths and paper limits are the board numbers (1.1951ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   12 !== 40

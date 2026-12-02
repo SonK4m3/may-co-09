@@ -5,16 +5,16 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  a message round-trips and an unknown type is refused (3.2874ms)
+FAIL  a message round-trips and an unknown type is refused (1.8657ms)
 FAIL  failing tests:
-FAIL  a message round-trips and an unknown type is refused (3.2874ms)
+FAIL  a message round-trips and an unknown type is refused (1.8657ms)
 
-✖ a message round-trips and an unknown type is refused (3.2874ms)
-✔ the validators refuse what a browser could send by accident (1.2456ms)
-✔ one seed gives one sequence, so both seats would print the same strips (2.3522ms)
-✔ codes and invites are safe to type and to paste (1.8402ms)
-✔ the client joins, hears snapshots and refreshes on a refused move (3.154ms)
-✔ the client retries after a drop while a room is wanted (0.7347ms)
+✖ a message round-trips and an unknown type is refused (1.8657ms)
+✔ the validators refuse what a browser could send by accident (0.4395ms)
+✔ one seed gives one sequence, so both seats would print the same strips (0.8427ms)
+✔ codes and invites are safe to type and to paste (0.8644ms)
+✔ the client joins, hears snapshots and refreshes on a refused move (1.0628ms)
+✔ the client retries after a drop while a room is wanted (0.2468ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 5
@@ -22,12 +22,12 @@ FAIL  a message round-trips and an unknown type is refused (3.2874ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 423.2129
+ℹ duration_ms 235.8165
 
 ✖ failing tests:
 
 test at tests\net.test.mjs:22:1
-✖ a message round-trips and an unknown type is refused (3.2874ms)
+✖ a message round-trips and an unknown type is refused (1.8657ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   true !== false
