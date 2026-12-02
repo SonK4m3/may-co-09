@@ -5,16 +5,16 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  different seeds reach more than one mutator (0.7449ms)
+FAIL  different seeds reach more than one mutator (4.6299ms)
 FAIL  failing tests:
-FAIL  different seeds reach more than one mutator (0.7449ms)
+FAIL  different seeds reach more than one mutator (4.6299ms)
 
-✔ six mutators, unique ids, a Vietnamese name and a one-line rule each (1.9331ms)
-✔ the same seed always draws the same mutator, and every draw is a real one (0.1922ms)
-✖ different seeds reach more than one mutator (0.7449ms)
-✔ a nonsense id is no mutator, never a crash (0.1313ms)
-✔ the blocked power is drawn from the seed and is a real power (0.1732ms)
-✔ the hash is a finite unsigned integer for any seed (0.1886ms)
+✔ six mutators, unique ids, a Vietnamese name and a one-line rule each (6.8639ms)
+✔ the same seed always draws the same mutator, and every draw is a real one (0.7847ms)
+✖ different seeds reach more than one mutator (4.6299ms)
+✔ a nonsense id is no mutator, never a crash (0.842ms)
+✔ the blocked power is drawn from the seed and is a real power (0.9015ms)
+✔ the hash is a finite unsigned integer for any seed (1.0246ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 5
@@ -22,12 +22,12 @@ FAIL  different seeds reach more than one mutator (0.7449ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 128.6776
+ℹ duration_ms 258.7455
 
 ✖ failing tests:
 
 test at tests\mutators.test.mjs:39:1
-✖ different seeds reach more than one mutator (0.7449ms)
+✖ different seeds reach more than one mutator (4.6299ms)
   AssertionError [ERR_ASSERTION]: 40 seeds drew short-paper
   
   false !== true

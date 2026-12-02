@@ -101,6 +101,15 @@ const defects = [
     expect: "FAIL  every tape line names the side",
   },
   {
+    id: "feel",
+    note: "the pips stop clamping, so a meter beyond the threshold draws too many pips",
+    file: "src/feel.js",
+    find: "  const count = Math.max(0, Math.min(total, raw));",
+    replace: "  const count = raw;",
+    args: ["--test", "tests/feel.test.mjs"],
+    expect: "FAIL  pips clamp the meter",
+  },
+  {
     id: "mutator-draw",
     note: "the draw always returns the first mutator, so seeds stop varying",
     file: "src/mutators.js",

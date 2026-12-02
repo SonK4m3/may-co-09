@@ -1,5 +1,56 @@
+# seeded defect for desktop-desk
 # the desk loses its two columns, so the board and the tape stack and the layout check fails
-# the FAIL lines below are the runner's own
+# file: styles.css
+# command: C:\Users\Public\nodejs\node.exe tools/desktop-check.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+
+ok   1024x768: no horizontal overflow (1024 <= 1024)
+ok   1024x768: the board is at least 300 px (422)
+ok   1024x768: the board bottom is on screen
+ok   1024x768: a cell answers the mouse with a hover state
+ok   1024x768: Tab reaches the board
+ok   1024x768: the focus ring is visible (2px solid)
+ok   1024x768: the arrow key moves the focus (0 -> 1)
+ok   1024x768: Enter places a mark (marks 1, strips 2)
+ok   1024x768: the rules sheet opens from its button
+ok   1024x768: Escape closes the sheet and returns focus to LUẬT (rulesBtn)
+ok   1024x768: no page errors ()
+ok   1280x800: no horizontal overflow (1280 <= 1280)
+ok   1280x800: the board is at least 300 px (454)
+ok   1280x800: the board bottom is on screen
+ok   1280x800: a cell answers the mouse with a hover state
+ok   1280x800: Tab reaches the board
+ok   1280x800: the focus ring is visible (2px solid)
+ok   1280x800: the arrow key moves the focus (0 -> 1)
+ok   1280x800: Enter places a mark (marks 1, strips 2)
+ok   1280x800: the rules sheet opens from its button
+ok   1280x800: Escape closes the sheet and returns focus to LUẬT (rulesBtn)
+ok   1280x800: no page errors ()
+ok   1440x900: no horizontal overflow (1440 <= 1440)
+ok   1440x900: the board is at least 300 px (520)
+ok   1440x900: the board bottom is on screen
+ok   1440x900: a cell answers the mouse with a hover state
+ok   1440x900: Tab reaches the board
+ok   1440x900: the focus ring is visible (2px solid)
+ok   1440x900: the arrow key moves the focus (0 -> 1)
+ok   1440x900: Enter places a mark (marks 1, strips 2)
+ok   1440x900: the rules sheet opens from its button
+ok   1440x900: Escape closes the sheet and returns focus to LUẬT (rulesBtn)
+ok   1440x900: no page errors ()
+ok   1920x1080: no horizontal overflow (1920 <= 1920)
+ok   1920x1080: the board is at least 300 px (520)
+ok   1920x1080: the board bottom is on screen
+ok   1920x1080: a cell answers the mouse with a hover state
+ok   1920x1080: Tab reaches the board
+ok   1920x1080: the focus ring is visible (2px solid)
+ok   1920x1080: the arrow key moves the focus (0 -> 1)
+ok   1920x1080: Enter places a mark (marks 1, strips 2)
+ok   1920x1080: the rules sheet opens from its button
+ok   1920x1080: Escape closes the sheet and returns focus to LUẬT (rulesBtn)
+ok   1920x1080: no page errors ()
+desktop: 44 checks pass, 8 fail
 FAIL 1024x768: the main path is above the fold (1014 <= 768)
 FAIL 1024x768: board and tape sit side by side
 FAIL 1280x800: the main path is above the fold (1048 <= 800)

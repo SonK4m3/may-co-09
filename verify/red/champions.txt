@@ -5,18 +5,18 @@
 # exit: 1
 # the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
 
-FAIL  six champions, unique ids, Vietnamese names and one passive each (2.3785ms)
-FAIL  the six passives are the ones the rules implement (1.501ms)
+FAIL  six champions, unique ids, Vietnamese names and one passive each (4.8978ms)
+FAIL  the six passives are the ones the rules implement (1.4831ms)
 FAIL  failing tests:
-FAIL  six champions, unique ids, Vietnamese names and one passive each (2.3785ms)
-FAIL  the six passives are the ones the rules implement (1.501ms)
+FAIL  six champions, unique ids, Vietnamese names and one passive each (4.8978ms)
+FAIL  the six passives are the ones the rules implement (1.4831ms)
 
-✖ six champions, unique ids, Vietnamese names and one passive each (2.3785ms)
-✔ the default champion exists and is the printer (0.2085ms)
-✔ a nonsense pick falls back to the default and never throws (0.1305ms)
-✔ championById throws on nonsense and returns the real champion otherwise (0.4183ms)
-✔ the passive of a side is read from that side's pick (0.1766ms)
-✖ the six passives are the ones the rules implement (1.501ms)
+✖ six champions, unique ids, Vietnamese names and one passive each (4.8978ms)
+✔ the default champion exists and is the printer (0.2541ms)
+✔ a nonsense pick falls back to the default and never throws (0.1697ms)
+✔ championById throws on nonsense and returns the real champion otherwise (0.733ms)
+✔ the passive of a side is read from that side's pick (0.1855ms)
+✖ the six passives are the ones the rules implement (1.4831ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 4
@@ -24,12 +24,12 @@ FAIL  the six passives are the ones the rules implement (1.501ms)
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 125.4182
+ℹ duration_ms 172.9072
 
 ✖ failing tests:
 
 test at tests\champions.test.mjs:16:1
-✖ six champions, unique ids, Vietnamese names and one passive each (2.3785ms)
+✖ six champions, unique ids, Vietnamese names and one passive each (4.8978ms)
   AssertionError [ERR_ASSERTION]: every champion has its own passive
   
   5 !== 6
@@ -48,7 +48,7 @@ test at tests\champions.test.mjs:16:1
   }
 
 test at tests\champions.test.mjs:54:1
-✖ the six passives are the ones the rules implement (1.501ms)
+✖ the six passives are the ones the rules implement (1.4831ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   

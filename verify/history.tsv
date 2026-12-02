@@ -396,3 +396,74 @@ ts	id	event	commit	hash	note	result
 2026-12-02T06:39:27Z	desktop-desk	run	7718f5e	269707c476e3757b	exit 0, 8.9 s	holds
 2026-12-02T06:39:36Z	mutator-draw	run	7718f5e	1cf1d9e1a2c63893	exit 0, 0.2 s	holds
 2026-12-02T06:40:14Z	desktop-desk	run	7718f5e	269707c476e3757b	exit 0, 8.9 s	holds
+2026-12-02T09:02:10Z	feel	add	1f76655	655bbbb5de6811f8	The win segment maps any winning line onto cell-centre units on both boards, the meter pips clamp to the mutated threshold, and the ghost is the side to move and nothing at the end.	unchecked
+2026-12-02T09:02:11Z	waived-tools-ai-check-mjs	waive	1f76655		a measurement tool: it plays seeded matches between machine levels and prints the result, with no game rule of its own	waived
+2026-12-02T09:11:57Z	board-legal	run	1f76655	a541b3748b9e3dd0	exit 0, 201 s	holds
+2026-12-02T09:15:18Z	board-legal	sync	1f76655	a541b3748b9e3dd0	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:15:19Z	win-from-board	run	1f76655	f8f864a1d2fce4d2	exit 0, 190.2 s	holds
+2026-12-02T09:18:29Z	win-from-board	sync	1f76655	f8f864a1d2fce4d2	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:18:30Z	turn-guards	run	1f76655	7b0fa0f9417ea2b7	exit 0, 198.2 s	holds
+2026-12-02T09:21:48Z	turn-guards	sync	1f76655	7b0fa0f9417ea2b7	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:21:49Z	turn-handover	run	1f76655	9744743314dbde5f	exit 0, 195.4 s	holds
+2026-12-02T09:25:04Z	turn-handover	sync	1f76655	9744743314dbde5f	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:25:05Z	pure-transitions	run	1f76655	a541b3748b9e3dd0	exit 0, 349.6 s	holds
+2026-12-02T09:30:55Z	pure-transitions	sync	1f76655	a541b3748b9e3dd0	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:30:55Z	match-ends	run	1f76655	9744743314dbde5f	exit 0, 0.3 s	holds
+2026-12-02T09:30:55Z	match-ends	sync	1f76655	9744743314dbde5f	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:30:55Z	mark-count	run	1f76655	7b0fa0f9417ea2b7	exit 0, 74.5 s	holds
+2026-12-02T09:32:10Z	mark-count	sync	1f76655	7b0fa0f9417ea2b7	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:10Z	tape-order	run	1f76655	9744743314dbde5f	exit 0, 0.2 s	holds
+2026-12-02T09:32:11Z	tape-order	sync	1f76655	9744743314dbde5f	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:11Z	machine-strength	run	1f76655	634d9b6eacd8722e	exit 0, 1.9 s	holds
+2026-12-02T09:32:13Z	machine-strength	sync	1f76655	634d9b6eacd8722e	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:13Z	replay-seed	run	1f76655	28725b6188dbbab7	exit 0, 1.8 s	holds
+2026-12-02T09:32:15Z	replay-seed	sync	1f76655	28725b6188dbbab7	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:16Z	classic-mode	run	1f76655	9744743314dbde5f	exit 0, 0.2 s	holds
+2026-12-02T09:32:16Z	classic-mode	sync	1f76655	9744743314dbde5f	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:16Z	room-authority	run	1f76655	5034dff652607068	exit 0, 7.1 s	holds
+2026-12-02T09:32:24Z	room-authority	sync	1f76655	5034dff652607068	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:24Z	settings-shape	run	1f76655	9d97c2c2ad738d47	exit 0, 0.2 s	holds
+2026-12-02T09:32:24Z	settings-shape	sync	1f76655	9d97c2c2ad738d47	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:24Z	wire-messages	run	1f76655	97d9b2037331c136	exit 0, 0.2 s	holds
+2026-12-02T09:32:25Z	wire-messages	sync	1f76655	97d9b2037331c136	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:25Z	qr-encoding	run	1f76655	e14266ed4b2a6f56	exit 0, 0.2 s	holds
+2026-12-02T09:32:25Z	qr-encoding	sync	1f76655	e14266ed4b2a6f56	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:25Z	board-geometry	run	1f76655	5f5c884bdb6a0c51	exit 0, 0.3 s	holds
+2026-12-02T09:32:26Z	board-geometry	sync	1f76655	5f5c884bdb6a0c51	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:26Z	powers-catalogue	run	1f76655	faf1d9b996ce7095	exit 0, 0.2 s	holds
+2026-12-02T09:32:27Z	powers-catalogue	sync	1f76655	faf1d9b996ce7095	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:27Z	profile-record	run	1f76655	8fff20e50cd16232	exit 0, 0.2 s	holds
+2026-12-02T09:32:27Z	profile-record	sync	1f76655	8fff20e50cd16232	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:28Z	effects-plan	run	1f76655	bee435b11fe7a2a2	exit 0, 0.2 s	holds
+2026-12-02T09:32:28Z	effects-plan	sync	1f76655	bee435b11fe7a2a2	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:28Z	champions	run	1f76655	a9357479feba24f6	exit 0, 0.3 s	holds
+2026-12-02T09:32:29Z	champions	sync	1f76655	a9357479feba24f6	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:29Z	desktop-desk	run	1f76655	6a84981dc947cf61	exit 0, 9.8 s	holds
+2026-12-02T09:32:40Z	desktop-desk	sync	1f76655	6a84981dc947cf61	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:40Z	mutator-draw	run	1f76655	3e147ce93fcdb53b	exit 0, 0.5 s	holds
+2026-12-02T09:32:41Z	mutator-draw	sync	1f76655	3e147ce93fcdb53b	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:42Z	feel	run	1f76655	655bbbb5de6811f8	exit 0, 0.4 s	holds
+2026-12-02T09:32:42Z	feel	sync	1f76655	655bbbb5de6811f8	V9: the feel pass was read against every row at a 2500 state bound; rules untouched	holds
+2026-12-02T09:32:43Z	board-legal	run	1f76655	a541b3748b9e3dd0	exit 0, 86 s	holds
+2026-12-02T09:34:09Z	win-from-board	run	1f76655	f8f864a1d2fce4d2	exit 0, 85.6 s	holds
+2026-12-02T09:35:35Z	turn-guards	run	1f76655	7b0fa0f9417ea2b7	exit 0, 83.4 s	holds
+2026-12-02T09:36:58Z	turn-handover	run	1f76655	9744743314dbde5f	exit 0, 83.8 s	holds
+2026-12-02T09:38:22Z	pure-transitions	run	1f76655	a541b3748b9e3dd0	exit 0, 85.2 s	holds
+2026-12-02T09:39:48Z	match-ends	run	1f76655	9744743314dbde5f	exit 0, 0.3 s	holds
+2026-12-02T09:39:48Z	mark-count	run	1f76655	7b0fa0f9417ea2b7	exit 0, 80.4 s	holds
+2026-12-02T09:41:09Z	tape-order	run	1f76655	9744743314dbde5f	exit 0, 0.2 s	holds
+2026-12-02T09:41:09Z	machine-strength	run	1f76655	634d9b6eacd8722e	exit 0, 1.2 s	holds
+2026-12-02T09:41:11Z	replay-seed	run	1f76655	28725b6188dbbab7	exit 0, 1.3 s	holds
+2026-12-02T09:41:12Z	classic-mode	run	1f76655	9744743314dbde5f	exit 0, 0.2 s	holds
+2026-12-02T09:41:12Z	room-authority	run	1f76655	5034dff652607068	exit 0, 7.1 s	holds
+2026-12-02T09:41:20Z	settings-shape	run	1f76655	9d97c2c2ad738d47	exit 0, 0.2 s	holds
+2026-12-02T09:41:20Z	wire-messages	run	1f76655	97d9b2037331c136	exit 0, 0.2 s	holds
+2026-12-02T09:41:20Z	qr-encoding	run	1f76655	e14266ed4b2a6f56	exit 0, 0.2 s	holds
+2026-12-02T09:41:21Z	board-geometry	run	1f76655	5f5c884bdb6a0c51	exit 0, 0.3 s	holds
+2026-12-02T09:41:21Z	powers-catalogue	run	1f76655	faf1d9b996ce7095	exit 0, 0.2 s	holds
+2026-12-02T09:41:22Z	profile-record	run	1f76655	8fff20e50cd16232	exit 0, 0.2 s	holds
+2026-12-02T09:41:22Z	effects-plan	run	1f76655	bee435b11fe7a2a2	exit 0, 0.2 s	holds
+2026-12-02T09:41:22Z	champions	run	1f76655	a9357479feba24f6	exit 0, 0.2 s	holds
+2026-12-02T09:41:23Z	desktop-desk	run	1f76655	6a84981dc947cf61	exit 0, 9.2 s	holds
+2026-12-02T09:41:32Z	mutator-draw	run	1f76655	3e147ce93fcdb53b	exit 0, 0.3 s	holds
+2026-12-02T09:41:33Z	feel	run	1f76655	655bbbb5de6811f8	exit 0, 0.3 s	holds

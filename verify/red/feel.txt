@@ -1,0 +1,51 @@
+# seeded defect for feel
+# the pips stop clamping, so a meter beyond the threshold draws too many pips
+# file: src/feel.js
+# command: C:\Users\Public\nodejs\node.exe --test tests/feel.test.mjs
+# exit: 1
+# the FAIL lines below are the runner's ✖ lines quoted, the rest is raw output
+
+FAIL  pips clamp the meter to the threshold a mutator may change (1.5439ms)
+FAIL  failing tests:
+FAIL  pips clamp the meter to the threshold a mutator may change (1.5439ms)
+
+✔ a row draws between the first and last cell centres on the 3x3 (1.7049ms)
+✔ a column draws down the board (0.2493ms)
+✔ both diagonals draw corner to corner (1.3497ms)
+✔ a four-line on the 10x10 maps into cell units (0.2702ms)
+✔ a segment is drawn from any two ends of a line, not only the first two (0.2343ms)
+✔ nonsense lines have no segment (0.2048ms)
+✖ pips clamp the meter to the threshold a mutator may change (1.5439ms)
+✔ a meter with no value still draws a full row of empty pips (0.2475ms)
+✔ the ghost is the side to move and nothing at the end (0.2611ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.4954
+
+✖ failing tests:
+
+test at tests\feel.test.mjs:47:1
+✖ pips clamp the meter to the threshold a mutator may change (1.5439ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  5 !== 3
+  
+      at TestContext.<anonymous> (file:///C:/Users/THINKP%7E1/AppData/Local/Temp/mayco-red-feel/tests/feel.test.mjs:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 5,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
