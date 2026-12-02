@@ -102,7 +102,9 @@ try {
 
   // 1. A tap places a mark and prints a strip naming the cell.
   await page.click("#board .cell:nth-child(7)");
-  await page.waitForSelector(TAPE, { timeout: 6000 });
+  // A champion strip can print before the power strip now, so wait for the line
+  // the check is about rather than for any strip.
+  await page.waitForFunction(() => document.querySelector("#tape").innerText.includes("Ô 7"), null, { timeout: 6000 });
   const tape = await page.innerText("#tape");
   check(tape.includes("Ô 7"), `the tape names the cell that was tapped: ${JSON.stringify(tape.split("\n").slice(0, 3))}`);
 

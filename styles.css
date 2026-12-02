@@ -2625,3 +2625,158 @@ html[data-theme="day"] .ticket__qr {
   border-left: 3px solid var(--stamp);
   background: color-mix(in srgb, var(--stamp) 8%, transparent);
 }
+
+
+/* ---------- V7: the desk, focus and hover ---------- */
+
+/* One focus ring for every control, readable on both themes. */
+:where(.cell, .btn, .switch__btn, .champion, .face, .input, .tape__today, .ticket):focus-visible {
+  outline: 2px solid var(--stamp);
+  outline-offset: 2px;
+}
+
+.cell:focus-visible {
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  :where(.btn, .switch__btn, .champion, .face):hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+  .cell:hover:not(.is-filled) {
+    border-color: #5b636d;
+  }
+}
+
+.btn:disabled,
+.switch__btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (min-width: 1024px) {
+  .room {
+    padding: 28px 24px;
+  }
+  .machine {
+    max-width: 1080px;
+    display: grid;
+    grid-template-columns: minmax(340px, 1.12fr) minmax(300px, 0.88fr);
+    grid-template-areas: "head head" "stage printer" "foot foot";
+    gap: 14px 22px;
+    padding: 16px 18px 18px;
+  }
+  .head { grid-area: head; }
+  .stage {
+    grid-area: stage;
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: min(100%, calc(100vh - 280px), 540px);
+  }
+  .printer {
+    grid-area: printer;
+    display: flex;
+    flex-direction: column;
+    align-self: center;
+    min-height: 0;
+  }
+  .slot {
+    flex: 0 0 auto;
+  }
+  .tape {
+    max-height: min(56vh, 440px);
+    min-height: 200px;
+    overflow-y: auto;
+  }
+  .foot { grid-area: foot; }
+  .sheet {
+    width: min(920px, 92vw);
+    max-height: min(88vh, 800px);
+  }
+  /* The grid only while it is open, and only for the rules sheet: a closed
+     dialog must keep display: none, and the room sheet stays one column. */
+  #rulesDialog[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-areas:
+      "title title"
+      "codex codex"
+      "settings profile"
+      "intro intro"
+      "powers powers"
+      "notes notes"
+      "actions actions";
+    column-gap: 26px;
+    align-items: start;
+  }
+  #rulesDialog .sheet__title { grid-area: title; }
+  #rulesDialog .sheet__codex { grid-area: codex; }
+  #rulesDialog .sheet__settings { grid-area: settings; }
+  #rulesDialog .sheet__profile { grid-area: profile; }
+  #rulesDialog .sheet__intro { grid-area: intro; }
+  #rulesDialog .sheet__notes { grid-area: notes; }
+  #rulesDialog .sheet__actions { grid-area: actions; flex-direction: row; justify-content: flex-end; }
+  #rulesDialog .sheet__actions .btn { width: auto; }
+  #rulesDialog .sheet__powers {
+    grid-area: powers;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+  .champions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .champion {
+    max-width: none;
+    color: var(--paper-ink);
+    border-color: var(--paper-line);
+  }
+  .champion__rule { opacity: 0.7; }
+  #rulesDialog .sheet__powers {
+    display: block;
+  }
+  .picks__row { gap: 16px; }
+}
+
+@media (min-width: 1440px) {
+  .machine {
+    max-width: 1180px;
+    gap: 18px 30px;
+    padding: 20px 24px 22px;
+  }
+  .brand { font-size: 22px; }
+  .status { font-size: 13px; }
+  .sheet {
+    width: min(1040px, 90vw);
+  }
+  .sheet__title { font-size: 24px; }
+}
+
+
+/* The champion chip: the passive stays visible while the match runs. */
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  background: transparent;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--stamp); color: var(--stamp); }
+.chip:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+.chip__star { color: var(--stamp); margin-right: 6px; }
+
+
+/* The champion chip is a desk control: the phone keeps the V6 face exactly. */
+@media (max-width: 1023px) {
+  .chip {
+    display: none;
+  }
+}

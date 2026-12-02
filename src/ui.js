@@ -87,6 +87,8 @@ const dom = {
   tallyLoss: $("#tallyLoss"),
   tallyDraw: $("#tallyDraw"),
   newBtn: $("#newBtn"),
+  championChip: $("#championChip"),
+  championChipName: $("#championChipName"),
   modeSwitch: $("#modeSwitch"),
   levelSwitch: $("#levelSwitch"),
   rulesBtn: $("#rulesBtn"),
@@ -514,6 +516,7 @@ function buildBoard(size) {
     cell.className = "cell";
     cell.dataset.cell = String(i);
     cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span>`;
+    cell.tabIndex = i === 0 ? 0 : -1;
     cell.addEventListener("click", () => onBoardTap(i));
     dom.board.append(cell);
     cellsDom.push(cell);
@@ -521,6 +524,33 @@ function buildBoard(size) {
 }
 
 buildBoard(game.boardSize);
+
+// Keyboard play: Tab lands on the board, arrows walk the grid, Enter or Space
+// places. One cell holds the tab stop at a time, so Tab does not walk 100 cells.
+dom.board.addEventListener("keydown", (event) => {
+  const cells = cellsDom;
+  if (!cells.length) return;
+  const current = cells.indexOf(document.activeElement);
+  if (current < 0) return;
+  const size = Math.round(Math.sqrt(cells.length));
+  const col = current % size;
+  const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -size, ArrowDown: size };
+  if (event.key in moves) {
+    if (event.key === "ArrowLeft" && col === 0) return;
+    if (event.key === "ArrowRight" && col === size - 1) return;
+    const next = current + moves[event.key];
+    if (next < 0 || next >= cells.length) return;
+    event.preventDefault();
+    cells.forEach((cell) => { cell.tabIndex = -1; });
+    cells[next].tabIndex = 0;
+    cells[next].focus();
+    return;
+  }
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    if (!busy && cells[current] && !cells[current].classList.contains("is-filled")) onBoardTap(current);
+  }
+});
 
 /* ---------- painting ---------- */
 function markHtml(value) {
@@ -554,12 +584,21 @@ function paintBoard({ placed = null } = {}) {
   // MẮT THẦN and NHÌN keep one cell lit for the whole turn, so the hint is part
   // of the board paint and not a one-off animation.
   cellsDom.forEach((cell) => cell.classList.toggle("is-hint", game.hint === Number(cell.dataset.cell) && !game.over));
+  paintChampionChip();
   paintStatus();
 }
 
 function sideWord(side) {
   if (mode === "machine") return side === X ? SIDE[X] : SIDE[O];
   return side === X ? "X" : "O";
+}
+
+// The champion chip keeps the chosen passive one look away during the match.
+function paintChampionChip() {
+  if (!dom.championChip || !dom.championChipName) return;
+  const champion = championById(settings.championId);
+  dom.championChipName.textContent = champion.name;
+  dom.championChip.title = champion.rule;
 }
 
 function paintStatus() {
@@ -1331,12 +1370,31 @@ if (dom.onlineBtn) {
   });
 }
 
+if (dom.championChip) {
+  dom.championChip.addEventListener("click", () => {
+    fillRules();
+    dom.rulesDialog.showModal();
+  });
+}
+
 dom.rulesBtn.addEventListener("click", () => {
   fillRules();
   dom.rulesDialog.showModal();
 });
 
 dom.rulesClose.addEventListener("click", () => dom.rulesDialog.close());
+
+// Escape (and every other close) gives focus back to the button that opened the
+// sheet, so a keyboard player is never dropped at the top of the page.
+for (const [dialog, opener] of [
+  [dom.rulesDialog, dom.rulesBtn],
+  [dom.onlineDialog, dom.onlineBtn],
+]) {
+  if (!dialog) continue;
+  dialog.addEventListener("close", () => {
+    if (opener && typeof opener.focus === "function") opener.focus();
+  });
+}
 
 dom.rulesDialog.addEventListener("click", (event) => {
   if (event.target === dom.rulesDialog) dom.rulesDialog.close();
@@ -1371,6 +1429,7 @@ dom.settingsBlock.addEventListener("click", (event) => {
     settings.championId = championCard.dataset.champion;
     saveSettings();
     fillSettings();
+    paintChampionChip();
     if (!onlineRoom && game.turns === 0 && !game.over && game.powers.length === 0) newGame();
     return;
   }
