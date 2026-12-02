@@ -41,6 +41,74 @@ function normalMove(board, side) {
   return bestByScore(board, side);
 }
 
+// The 10x10 is too wide for a full search, so hard looks two plies deep over a
+// small candidate set: the best heuristic cells and the cells next to the last
+// move. Wins and blocks are still taken before anything else.
+function hardBigMove(state) {
+  const board = state.board;
+  const side = state.turn;
+  const foe = other(side);
+  const win = winningMove(board, side);
+  if (win !== null) return win;
+  const block = winningMove(board, foe);
+  if (block !== null) return block;
+
+  const size = Math.round(Math.sqrt(board.length));
+  const moves = legalMoves(state);
+  const scored = moves
+    .map((index) => {
+      const next = board.slice();
+      next[index] = side;
+      return { index, score: boardScore(next, side) };
+    })
+    .sort((a, b) => b.score - a.score);
+  const candidates = [];
+  const push = (index) => {
+    if (index >= 0 && index < board.length && board[index] === EMPTY && !candidates.includes(index)) candidates.push(index);
+  };
+  for (const entry of scored.slice(0, 8)) push(entry.index);
+  if (Number.isInteger(state.lastCell)) {
+    push(state.lastCell - 1);
+    push(state.lastCell + 1);
+    push(state.lastCell - size);
+    push(state.lastCell + size);
+  }
+  if (!candidates.length) return normalMove(board, side);
+
+  let best = candidates[0];
+  let bestValue = -Infinity;
+  for (const index of candidates) {
+    const next = board.slice();
+    next[index] = side;
+    // the opponent's best answer from a small set: their win, or their best score
+    const foeWin = winningMove(next, foe);
+    if (foeWin !== null) continue;
+    let worst = Infinity;
+    const replies = emptyCellsOf(next);
+    const replyScored = replies
+      .map((reply) => {
+        const after = next.slice();
+        after[reply] = foe;
+        return { reply, score: boardScore(after, side) };
+      })
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 6);
+    for (const reply of replyScored) worst = Math.min(worst, reply.score);
+    if (!Number.isFinite(worst)) worst = boardScore(next, side);
+    if (worst > bestValue) {
+      bestValue = worst;
+      best = index;
+    }
+  }
+  return best;
+}
+
+function emptyCellsOf(board) {
+  const out = [];
+  for (let index = 0; index < board.length; index += 1) if (board[index] === EMPTY) out.push(index);
+  return out;
+}
+
 function minimax(board, side, toMove, depth) {
   const hit = fullLine(board);
   if (hit) return hit.winner === side ? 10 - depth : depth - 10;
@@ -81,7 +149,7 @@ export function chooseMove(state, level = "normal", rand = Math.random) {
   }
   // Minimax only fits the small board; the big board is too wide to search, so
   // it gets the same win-then-block-then-greedy move at every strength.
-  if (level === "hard") return state.board.length === 9 ? perfectMove(state.board, state.turn) : normalMove(state.board, state.turn);
+  if (level === "hard") return state.board.length === 9 ? perfectMove(state.board, state.turn) : hardBigMove(state);
   return normalMove(state.board, state.turn);
 }
 

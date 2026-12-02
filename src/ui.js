@@ -34,6 +34,7 @@ import * as codex from "./codex.js";
 import { POWER_ORDER, FAMILY_LABELS } from "./powers.js";
 import { CHAMPIONS, DEFAULT_CHAMPION, championById } from "./champions.js";
 import { MUTATORS, mutatorForSeed, mutatorById } from "./mutators.js";
+import { winSegment, pipState, ghostMark } from "./feel.js";
 import * as profileStore from "./profile.js";
 import { PROFILE, BOARD, EFFECT, CHAMPION, MUTATOR } from "./copy.js";
 import { ICONS, SIDE_ICONS } from "./icons.js";
@@ -88,6 +89,10 @@ const dom = {
   tallyLoss: $("#tallyLoss"),
   tallyDraw: $("#tallyDraw"),
   newBtn: $("#newBtn"),
+  winline: $("#winline"),
+  winlineSeg: $("#winlineSeg"),
+  pipsX: $("#pipsX"),
+  pipsO: $("#pipsO"),
   mutatorBtn: $("#mutatorBtn"),
   mutatorName: $("#mutatorName"),
   mutatorRule: $("#mutatorRule"),
@@ -550,7 +555,7 @@ function buildBoard(size) {
     cell.type = "button";
     cell.className = "cell";
     cell.dataset.cell = String(i);
-    cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span>`;
+    cell.innerHTML = `<span class="cell__num">${i + 1}</span><span class="cell__mark"></span><span class="cell__ghost" aria-hidden="true"></span>`;
     cell.tabIndex = i === 0 ? 0 : -1;
     cell.addEventListener("click", () => onBoardTap(i));
     dom.board.append(cell);
@@ -603,11 +608,15 @@ function paintBoard({ placed = null } = {}) {
       cell.dataset.value = String(value);
       cell.classList.toggle("is-filled", value !== EMPTY);
       if (value !== EMPTY && placed === i) {
-        cell.classList.add("just-placed");
-        setTimeout(() => cell.classList.remove("just-placed"), 240);
+        cell.classList.add("just-placed", "is-ping");
+        setTimeout(() => cell.classList.remove("just-placed"), 320);
+        setTimeout(() => cell.classList.remove("is-ping"), 700);
       }
     }
     cell.classList.toggle("is-last", game.lastCell === i && !game.over);
+    const ghost = cell.querySelector(".cell__ghost");
+    if (ghost) ghost.textContent = value === EMPTY ? ghostMark(game.turn, game.over) : "";
+    cell.classList.toggle("cell--o", value === O);
     cell.setAttribute(
       "aria-label",
       `Ô ${i + 1}, ${
@@ -621,6 +630,8 @@ function paintBoard({ placed = null } = {}) {
   cellsDom.forEach((cell) => cell.classList.toggle("is-hint", game.hint === Number(cell.dataset.cell) && !game.over));
   paintMutator();
   paintChampionChip();
+  paintPips();
+  paintWinLine();
   paintStatus();
 }
 
@@ -635,6 +646,75 @@ function paintChampionChip() {
   const champion = championById(settings.championId);
   dom.championChipName.textContent = champion.name;
   dom.championChip.title = champion.rule;
+}
+
+function paintPips() {
+  for (const [side, node] of [
+    [X, dom.pipsX],
+    [O, dom.pipsO],
+  ]) {
+    if (!node) continue;
+    const state = pipState(game.meters, side, game.meterThreshold);
+    node.querySelectorAll("i").forEach((dot, index) => {
+      dot.hidden = index >= state.total;
+      dot.classList.toggle("is-on", state.filled[index] === true);
+    });
+    node.setAttribute("aria-label", state.label);
+  }
+}
+
+function hideWinLine() {
+  if (!dom.winline) return;
+  dom.winline.classList.remove("is-on");
+  dom.bezel.classList.remove("is-won");
+  if (dom.winlineSeg) {
+    dom.winlineSeg.setAttribute("x1", "0");
+    dom.winlineSeg.setAttribute("y1", "0");
+    dom.winlineSeg.setAttribute("x2", "0");
+    dom.winlineSeg.setAttribute("y2", "0");
+  }
+}
+
+// The line runs between the first and the last winning cell's centres, so a row,
+// a column and a diagonal all land on the right cells at any board size.
+function paintWinLine() {
+  if (!dom.winline || !dom.winlineSeg || !dom.bezel) return;
+  if (!game.over || !Array.isArray(game.line) || !cellsDom.length) {
+    hideWinLine();
+    return;
+  }
+  const size = Math.round(Math.sqrt(game.board.length));
+  const segment = winSegment(game.line, size);
+  const first = cellsDom[game.line[0]];
+  const last = cellsDom[game.line[game.line.length - 1]];
+  if (!segment || !first || !last) {
+    hideWinLine();
+    return;
+  }
+  const bezel = dom.bezel.getBoundingClientRect();
+  const a = first.getBoundingClientRect();
+  const b = last.getBoundingClientRect();
+  const x1 = a.left + a.width / 2 - bezel.left;
+  const y1 = a.top + a.height / 2 - bezel.top;
+  const x2 = b.left + b.width / 2 - bezel.left;
+  const y2 = b.top + b.height / 2 - bezel.top;
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue(game.winner === X ? "--led" : "--accent").trim();
+  dom.winline.setAttribute("viewBox", `0 0 ${Math.max(1, bezel.width)} ${Math.max(1, bezel.height)}`);
+  dom.winlineSeg.setAttribute("x1", String(x1));
+  dom.winlineSeg.setAttribute("y1", String(y1));
+  dom.winlineSeg.setAttribute("x2", String(x2));
+  dom.winlineSeg.setAttribute("y2", String(y2));
+  dom.winlineSeg.style.stroke = ink || "currentColor";
+  dom.winlineSeg.style.strokeWidth = String(Math.max(3, Math.min(9, bezel.width * 0.012)));
+  dom.winlineSeg.style.setProperty("--win-len", String(length));
+  dom.winlineSeg.style.strokeDasharray = String(length);
+  dom.winlineSeg.style.strokeDashoffset = String(length);
+  dom.bezel.classList.add("is-won");
+  dom.winline.classList.remove("is-on");
+  // restart the draw even when a second match wins on the same line
+  void dom.winline.getBoundingClientRect();
+  dom.winline.classList.add("is-on");
 }
 
 function paintStatus() {
@@ -1176,12 +1256,13 @@ function resetMatch() {
   setBusy(false);
   hideResult();
   clearWinLine();
+  hideWinLine();
   resetTape();
   drumSet(null);
   paintIdleDrum();
   dom.drum.classList.remove("is-hit", "is-miss");
   cellsDom.forEach((cell) => {
-    cell.classList.remove("is-filled", "is-last", "just-placed");
+    cell.classList.remove("is-filled", "is-last", "just-placed", "is-ping", "cell--o");
     cell.dataset.value = "0";
     cell.querySelector(".cell__mark").innerHTML = "";
   });
@@ -1608,6 +1689,10 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     if (!busy) newGame();
   }
+});
+
+window.addEventListener("resize", () => {
+  if (game.over && game.line) paintWinLine();
 });
 
 /* ---------- boot ---------- */

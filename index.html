@@ -52,14 +52,15 @@
             <span class="mutator__rule" id="mutatorRule"></span>
           </button>
           <div class="bezel" id="bezel">
+            <svg class="winline" id="winline" aria-hidden="true" focusable="false"><line id="winlineSeg" x1="0" y1="0" x2="0" y2="0" /></svg>
             <div class="board" id="board" role="group" aria-label="Bàn cờ ba nhân ba"></div>
             <div class="scan" id="scan" aria-hidden="true"><i></i></div>
           </div>
           <div class="stage__bar">
             <p class="status" id="status" aria-live="polite">LƯỢT BẠN</p>
             <div class="lanes">
-              <span class="lane lane--x" id="laneX"><i aria-hidden="true"></i><b class="lane__mark">X</b></span>
-              <span class="lane lane--o" id="laneO"><i aria-hidden="true"></i><b class="lane__mark">O</b></span>
+              <span class="lane lane--x" id="laneX"><i aria-hidden="true"></i><b class="lane__mark">X</b><span class="lane__pips" id="pipsX" aria-label="điện 0 trên 3"><i></i><i></i><i></i></span></span>
+              <span class="lane lane--o" id="laneO"><i aria-hidden="true"></i><b class="lane__mark">O</b><span class="lane__pips" id="pipsO" aria-label="điện 0 trên 3"><i></i><i></i><i></i></span></span>
             </div>
             <button type="button" class="chip" id="championChip" title="Nhà vô địch của bạn"><span class="chip__star" aria-hidden="true">★</span><span id="championChipName">—</span></button>
             <button type="button" class="btn btn--mini" id="newBtn" title="Ván mới">MỚI</button>

@@ -216,6 +216,7 @@ export function snapshot(room, seat = null) {
     game: {
       board: room.game.board.slice(),
       mutator: room.game.mutator ? { ...room.game.mutator } : null,
+      meters: { ...room.game.meters },
       paperLimit: room.game.paperLimit,
       meterThreshold: room.game.meterThreshold,
       powerChance: room.game.powerChance,
